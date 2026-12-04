@@ -5,8 +5,7 @@
  * - Verified-only answer synthesis across all 18 intents
  * - Multi-turn contextual response formatting (e.g., resolving "Which one uses Python?" against previous projects)
  * - Side-by-side factual comparisons (projects, skills, domains)
- * - Recruiter & hiring summary generation + Recruiter Mode highlights
- * - Dynamic recommendations response + structured UI cards (Projects, Certifications, Recruiter Brief)
+ * - Dynamic recommendations response + structured UI cards (Projects, Certifications)
  * - 3-tier confidence handling:
  *     High (>= 0.75): Direct verified answer
  *     Medium (0.45 - 0.74): Clarifying question with disambiguation suggestions
@@ -29,53 +28,8 @@ export const RELEVANT_TOPICS = [
   'Education & Academic Background',
   'Verified Certifications',
   'Hackathons & Achievements',
-  'Recruiter & Hiring Information',
   'Contact, GitHub & LinkedIn Links',
 ];
-
-export const RECRUITER_SUGGESTIONS = [
-  'Generate professional candidate summary',
-  'Technical profile overview',
-  'Project portfolio summary',
-  'Skills grouped by category',
-  'Certifications and achievements summary',
-  'How can I contact Jatin?',
-];
-
-/**
- * Builds a strictly verified Candidate Summary Card object from the knowledge base.
- * Never claims professional corporate employment, industry experience, or unverified metrics.
- */
-export function buildCandidateSummaryCard(kb = defaultKnowledge) {
-  const intro = kb.personalIntroduction || {};
-  const skills = kb.technicalSkills || {};
-  const contact = kb.contactInfo || {};
-  const certCount = (kb.certifications || []).length;
-
-  return {
-    name: intro.name || 'Jatin Patil',
-    fullName: intro.fullName || 'Jatin Narayanbhai Patil',
-    academicStatus: 'B.E. Computer Engineering (3rd Year, Sem 6 — Pursuing)',
-    institution: 'UPL University of Sustainable Technology',
-    focusArea: 'Data Science, AI/ML & Full-Stack Web Development',
-    location: intro.location || contact.location || 'Gujarat, India',
-    campusRole: 'Google Student Ambassador',
-    coreLanguages: (skills.coreProgramming || ['Python', 'JavaScript', 'TypeScript', 'Java']).join(', '),
-    additionalLanguages: (skills.additionalLanguages || ['C', 'C++', 'SQL', 'HTML/CSS']).join(', '),
-    credentialsSummary: `${certCount || 9} Course Certifications & 2 Hackathon Participation Certificates`,
-    experienceDisclosure:
-      'Undergraduate student — no formal corporate employment or commercial industry experience is claimed. Practical background is built through academic coursework, independent projects, hackathons, and campus leadership.',
-    availability:
-      contact.availability ||
-      'Open to internships, project collaborations, and opportunities in Data Science, AI/ML, Cybersecurity, and Web Development.',
-    links: {
-      portfolio: contact.portfolio || PORTFOLIO_LINKS.portfolio,
-      github: contact.github || PORTFOLIO_LINKS.github,
-      linkedin: contact.linkedin || PORTFOLIO_LINKS.linkedin,
-      email: contact.email || 'jatinpatil2233@gmail.com',
-    },
-  };
-}
 
 /**
  * Removes duplicate bullet lines within a response while preserving paragraph structure.
@@ -180,45 +134,19 @@ function buildActionLinks(intent, matchResult, kb = defaultKnowledge) {
 }
 
 /**
- * Builds a concise recruiter takeaway badge when Recruiter Mode is active.
- */
-function buildRecruiterHighlight(intent, kb = defaultKnowledge) {
-  const contact = kb.contactInfo || {};
-  switch (intent) {
-    case 'skills':
-    case 'programming_languages':
-      return 'Recruiter Takeaway: Combines Python AI/ML (TensorFlow, OpenCV, Scikit-Learn) with TypeScript/React/Node.js full-stack delivery.';
-    case 'projects':
-    case 'project_detail':
-    case 'comparisons':
-      return 'Recruiter Takeaway: Production-deployed AI SaaS apps on Vercel with public GitHub source repositories.';
-    case 'education':
-      return 'Recruiter Takeaway: 3rd Year (Sem 6) B.E. Computer Engineering student specializing in Data Science.';
-    case 'certifications':
-    case 'achievements':
-      return `Recruiter Takeaway: ${(kb.certifications || []).length || 9} verified credentials (Google, Microsoft Learn, IICT, CodeWithHarry, Simplilearn SkillUp) + Google Student Ambassador.`;
-    default:
-      return `Recruiter Takeaway: ${contact.availability || 'Open to internships and engineering roles.'}`;
-  }
-}
-
-/**
  * Builds response text and metadata for a matched intent result.
  *
  * @param {object} matchResult
  * @param {object} [knowledge=defaultKnowledge]
  * @param {object} [context=null]
- * @param {object} [options={}]
  */
 export function generateResponse(
   matchResult,
   knowledge = defaultKnowledge,
-  context = null,
-  options = {}
+  context = null
 ) {
   const kb = knowledge || defaultKnowledge;
   const graph = createKnowledgeGraph(kb);
-  const recruiterMode = Boolean(options?.recruiterMode);
 
   const intro = kb.personalIntroduction || {};
   const eduList = kb.education || [];
@@ -233,14 +161,9 @@ export function generateResponse(
   const intent = matchResult?.intent || 'fallback';
   const confidence = matchResult?.confidence ?? 0;
   const confidenceLevel = matchResult?.confidenceLevel || classifyConfidence(confidence);
-  const baseSuggestions = getRecommendations(matchResult, context, kb);
-  const suggestions =
-    recruiterMode && intent === 'greeting'
-      ? RECRUITER_SUGGESTIONS
-      : baseSuggestions;
+  const suggestions = getRecommendations(matchResult, context, kb);
   const recommendations = getStructuredRecommendations(matchResult, context, kb);
   const links = buildActionLinks(intent, matchResult, kb);
-  const recruiterHighlight = recruiterMode ? buildRecruiterHighlight(intent, kb) : null;
 
   const finalize = (payload) => ({
     ...payload,
@@ -252,7 +175,6 @@ export function generateResponse(
     relevantTopics: RELEVANT_TOPICS,
     links: payload.links || links,
     cards: payload.cards || null,
-    recruiterHighlight,
   });
 
   // Handle Medium-Confidence Ambiguous / Clarifying Questions
@@ -665,17 +587,14 @@ export function generateResponse(
         });
       }
 
-      const candidateSummary = buildCandidateSummaryCard(kb);
-
       return finalize({
         intent: 'recruiter_info',
-        candidateSummary,
         cards: {
           type: 'projects',
           items: projectList.filter((p) => p.featured).slice(0, 2),
         },
         reply:
-          `📋 **Recruiter & Technical Profile Overview — ${intro.fullName || intro.name}:**\n\n` +
+          `📋 **Technical Profile Overview — ${intro.fullName || intro.name}:**\n\n` +
           `• **Current Academic Status:** B.E. Computer Engineering (3rd Year, Sem 6) at UPL University of Sustainable Technology, specializing in **Data Science**.\n` +
           `• **Experience Disclosure:** Undergraduate student — no formal corporate employment or commercial industry experience is claimed. Practical background comes from academic coursework, self-driven software/AI projects, hackathons, and campus leadership.\n` +
           `• **Programming Languages:** Python, JavaScript, TypeScript, Java, C, C++, SQL, HTML/CSS.\n` +
@@ -839,13 +758,12 @@ export function generateResponse(
 export function matchChatbotResponse(
   userInput,
   knowledge = defaultKnowledge,
-  context = null,
-  options = {}
+  context = null
 ) {
   try {
     const kb = knowledge || defaultKnowledge;
     const matchResult = matchIntent(userInput, kb, context);
-    const response = generateResponse(matchResult, kb, context, options);
+    const response = generateResponse(matchResult, kb, context);
     const retrievedKnowledge = retrieveKnowledge(userInput);
     return {
       ...response,

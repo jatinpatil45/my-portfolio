@@ -91,55 +91,59 @@ const ChatInput = ({
       )}
 
       <form className="jatin-chatbot-form" onSubmit={handleSubmit}>
-        <input
-          ref={inputRef}
-          type="text"
-          className="jatin-chatbot-input"
-          placeholder={
-            showActiveVoiceState
-              ? isRecognizing
-                ? 'Recognizing your speech...'
-                : 'Listening... or type your question'
-              : "Ask about Jatin's skills, projects..."
-          }
-          value={inputValue}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={handleInputKeyDown}
-          aria-label="Message Jatin AI"
-          autoComplete="off"
-        />
-
-        {onToggleVoiceInput && (
-          <button
-            type="button"
-            className={`jatin-chatbot-icon-btn jatin-chatbot-mic-btn ${
-              showActiveVoiceState ? 'jatin-chatbot-icon-btn--active jatin-chatbot-mic-btn--listening' : ''
-            } ${!speechRecognitionSupported ? 'jatin-chatbot-mic-btn--unsupported' : ''}`}
-            onClick={onToggleVoiceInput}
-            disabled={isTyping && !showActiveVoiceState}
-            aria-label={showActiveVoiceState ? 'Stop voice input' : 'Start voice input'}
-            aria-pressed={showActiveVoiceState}
-            title={
-              !speechRecognitionSupported
-                ? 'Voice input is not supported in this browser (typed chat available)'
-                : showActiveVoiceState
-                ? 'Stop voice input'
-                : 'Start voice input'
+        <div className="jatin-chatbot-composer">
+          <input
+            ref={inputRef}
+            type="text"
+            className="jatin-chatbot-input"
+            placeholder={
+              showActiveVoiceState
+                ? isRecognizing
+                  ? 'Recognizing...'
+                  : 'Listening...'
+                : 'Ask about Jatin...'
             }
-          >
-            {showActiveVoiceState ? <MicOff size={16} /> : <Mic size={16} />}
-          </button>
-        )}
+            value={inputValue}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={handleInputKeyDown}
+            aria-label="Message Jatin AI"
+            autoComplete="off"
+          />
 
-        <button
-          type="submit"
-          className="jatin-chatbot-send-btn"
-          disabled={!inputValue.trim() || isTyping}
-          aria-label="Send message"
-          title="Send message"
-        >
-          <Send size={17} />
-        </button>
+          <div className="jatin-chatbot-composer-actions">
+            {onToggleVoiceInput && (
+              <button
+                type="button"
+                className={`jatin-chatbot-composer-btn jatin-chatbot-mic-btn ${
+                  showActiveVoiceState ? 'jatin-chatbot-mic-btn--listening' : ''
+                } ${!speechRecognitionSupported ? 'jatin-chatbot-mic-btn--unsupported' : ''}`}
+                onClick={onToggleVoiceInput}
+                disabled={isTyping && !showActiveVoiceState}
+                aria-label={showActiveVoiceState ? 'Stop voice input' : 'Start voice input'}
+                aria-pressed={showActiveVoiceState}
+                title={
+                  !speechRecognitionSupported
+                    ? 'Voice input is not supported in this browser (typed chat available)'
+                    : showActiveVoiceState
+                    ? 'Stop voice input'
+                    : 'Start voice input'
+                }
+              >
+                {showActiveVoiceState ? <MicOff size={15} /> : <Mic size={15} />}
+              </button>
+            )}
+
+            <button
+              type="submit"
+              className="jatin-chatbot-send-btn"
+              disabled={!inputValue.trim() || isTyping}
+              aria-label="Send message"
+              title="Send message"
+            >
+              <Send size={14} />
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );

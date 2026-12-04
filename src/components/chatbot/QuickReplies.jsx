@@ -1,18 +1,27 @@
+import { useEffect, useRef } from 'react';
+
 /**
- * QuickReplies Component for Jatin AI 3.0
+ * QuickReplies Component for Jatin AI
  *
- * Displays context-aware quick-reply suggestion chips.
+ * Displays a clean single-row strip of quick-reply suggestion chips.
  */
 
 const QuickReplies = ({ suggestions = [], onSelect, disabled = false }) => {
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollLeft = 0;
+    }
+  }, [suggestions]);
+
   if (!Array.isArray(suggestions) || suggestions.length === 0) {
     return null;
   }
 
   return (
-    <div className="jatin-chatbot-suggestions">
-      <span className="jatin-chatbot-suggestions-label">// Quick questions</span>
-      <div className="jatin-chatbot-suggestions-list">
+    <div className="jatin-chatbot-suggestions" aria-label="Suggested questions">
+      <div ref={listRef} className="jatin-chatbot-suggestions-list">
         {suggestions.map((question) => (
           <button
             key={question}

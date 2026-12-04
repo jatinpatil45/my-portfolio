@@ -8,8 +8,8 @@ import './PortfolioChatbot.css';
  *
  * Modular custom chatbot container uniting ChatWindow, ChatMessage,
  * QuickReplies, ChatInput, useChatbot state hook, knowledge graph,
- * intent/fuzzy matcher, Recruiter Mode, session history, browser-native
- * voice input/output controls, and local analytics.
+ * intent/fuzzy matcher, session history, browser-native voice controls,
+ * and local analytics.
  */
 const PortfolioChatbot = () => {
   const {
@@ -22,8 +22,6 @@ const PortfolioChatbot = () => {
     inputValue,
     setInputValue,
     isTyping,
-    recruiterMode,
-    toggleRecruiterMode,
     showHistory,
     toggleHistory,
     sessionHistory,
@@ -86,8 +84,6 @@ const PortfolioChatbot = () => {
           onSendMessage={sendMessage}
           onClearChat={handleClearChat}
           onClose={handleClose}
-          recruiterMode={recruiterMode}
-          onToggleRecruiterMode={toggleRecruiterMode}
           showHistory={showHistory}
           onToggleHistory={toggleHistory}
           sessionHistory={sessionHistory}

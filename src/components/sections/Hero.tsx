@@ -42,7 +42,7 @@ const Hero = () => {
   ];
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section id="home" className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-10 overflow-hidden">
       {/* Grid background */}
       <div className="absolute inset-0 bg-grid opacity-30" />
 
@@ -163,7 +163,7 @@ const Hero = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          className="mt-10 flex justify-center"
         >
           <a
             href="#about"

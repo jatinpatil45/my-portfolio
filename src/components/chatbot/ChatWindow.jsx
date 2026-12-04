@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import {
   Bot,
   RotateCcw,
@@ -9,64 +9,23 @@ import {
   Pause,
   Square,
   ShieldCheck,
-  Briefcase,
   History,
   ArrowDown,
   AlertCircle,
-  Sparkles,
-  Code2,
-  FolderGit2,
-  Award,
-  MessageSquarePlus,
 } from 'lucide-react';
 import ChatMessage from './ChatMessage';
 import QuickReplies from './QuickReplies';
 import ChatInput from './ChatInput';
-import RecruiterMode from './RecruiterMode';
 import {
   VOICE_PRIVACY_NOTICE,
   SPEECH_RATE_OPTIONS,
 } from '../../services/voiceService';
 
-const STARTER_CARDS = [
-  {
-    id: 'starter-projects',
-    label: 'Explore AI & Web Projects',
-    sub: 'StudyMate AI, Clone Builder & ML',
-    query: "Show me Jatin's projects",
-    icon: FolderGit2,
-  },
-  {
-    id: 'starter-skills',
-    label: 'Inspect Tech Arsenal',
-    sub: 'Python, React, TS, TensorFlow',
-    query: 'What programming languages does Jatin know?',
-    icon: Code2,
-  },
-  {
-    id: 'starter-recruiter',
-    label: 'Recruiter & Hiring Brief',
-    sub: 'Role readiness & availability',
-    query: 'Why should we hire Jatin?',
-    icon: Briefcase,
-  },
-  {
-    id: 'starter-certs',
-    label: 'Verified Credentials',
-    sub: '9 certificates & 2 hackathons',
-    query: 'What certifications does Jatin have?',
-    icon: Award,
-  },
-];
-
 /**
- * ChatWindow Component for Jatin AI 3.0
+ * ChatWindow Component for Jatin AI
  *
- * Renders the glassmorphic dialog header, Recruiter Mode banner, browser-native
- * Voice Controls & Privacy bar, session history view with empty state, message
- * stream with rich cards, scroll-to-bottom button, context-aware quick replies,
- * and voice-enabled input bar.
- *
+ * Clean, minimal dialog with collapsible voice controls, session history,
+ * message stream, single-row quick replies, and unified input composer.
  * Enforces strict scroll isolation between the bot window and the background page.
  */
 const ChatWindow = ({
@@ -80,8 +39,6 @@ const ChatWindow = ({
   onSendMessage,
   onClearChat,
   onClose,
-  recruiterMode = false,
-  onToggleRecruiterMode,
   showHistory = false,
   onToggleHistory,
   sessionHistory = [],
@@ -125,8 +82,8 @@ const ChatWindow = ({
   const windowRef = useRef(null);
   const historyPanelRef = useRef(null);
   const touchStartYRef = useRef(0);
+  const [showVoiceControls, setShowVoiceControls] = useState(false);
 
-  const showStarterGrid = messages.length <= 1 && !isTyping;
   const isPlayingSpeech = synthesisState === 'playing';
   const isPausedSpeech = synthesisState === 'paused';
 
@@ -229,7 +186,7 @@ const ChatWindow = ({
       ref={windowRef}
       className={`jatin-chatbot-window ${
         isClosing ? 'jatin-chatbot-window--closing' : 'jatin-chatbot-window--opening'
-      } ${recruiterMode ? 'jatin-chatbot-window--recruiter' : ''}`}
+      }`}
       role="dialog"
       aria-label={config.headerTitle}
     >
@@ -237,40 +194,18 @@ const ChatWindow = ({
       <header className="jatin-chatbot-header">
         <div className="jatin-chatbot-header-info">
           <div className="jatin-chatbot-avatar" aria-hidden="true">
-            <Bot size={20} />
+            <Bot size={16} />
           </div>
           <div className="jatin-chatbot-title-wrap">
-            <h2 className="jatin-chatbot-title">{config.headerTitle}</h2>
+            <h2 className="jatin-chatbot-title">{config.botName || 'Jatin AI'}</h2>
             <div className="jatin-chatbot-status">
               <span className="jatin-chatbot-status-dot" aria-hidden="true" />
               <span>{config.statusText}</span>
-              {config.version && (
-                <span className="jatin-chatbot-version-pill">v{config.version}</span>
-              )}
-              {recruiterMode && (
-                <span className="jatin-chatbot-mode-pill">Recruiter</span>
-              )}
             </div>
           </div>
         </div>
 
         <div className="jatin-chatbot-header-actions">
-          {/* Recruiter Mode Toggle */}
-          {onToggleRecruiterMode && (
-            <button
-              type="button"
-              className={`jatin-chatbot-icon-btn ${
-                recruiterMode ? 'jatin-chatbot-icon-btn--active' : ''
-              }`}
-              onClick={onToggleRecruiterMode}
-              title={recruiterMode ? 'Disable Recruiter Mode' : 'Enable Recruiter Mode'}
-              aria-label="Toggle Recruiter Mode"
-              aria-pressed={recruiterMode}
-            >
-              <Briefcase size={15} />
-            </button>
-          )}
-
           {/* Session History Toggle */}
           {onToggleHistory && (
             <button
@@ -279,7 +214,7 @@ const ChatWindow = ({
                 showHistory ? 'jatin-chatbot-icon-btn--active' : ''
               }`}
               onClick={onToggleHistory}
-              title="Session conversation history"
+              title="Session history"
               aria-label="Conversation history"
               aria-pressed={showHistory}
             >
@@ -292,21 +227,17 @@ const ChatWindow = ({
             </button>
           )}
 
-          {/* Voice Output Toggle */}
+          {/* Collapsible Voice Controls Toggle */}
           {onToggleVoiceOutput && (
             <button
               type="button"
               className={`jatin-chatbot-icon-btn ${
-                voiceEnabled ? 'jatin-chatbot-icon-btn--active' : ''
+                showVoiceControls || voiceEnabled ? 'jatin-chatbot-icon-btn--active' : ''
               }`}
-              onClick={
-                voiceEnabled && onDisableVoice
-                  ? onDisableVoice
-                  : onToggleVoiceOutput
-              }
-              title={voiceEnabled ? 'Mute voice responses (Voice Off)' : 'Enable voice responses'}
-              aria-label={voiceEnabled ? 'Mute voice responses' : 'Enable voice responses'}
-              aria-pressed={voiceEnabled}
+              onClick={() => setShowVoiceControls((prev) => !prev)}
+              title={showVoiceControls ? 'Hide voice controls' : 'Voice controls'}
+              aria-label="Voice controls"
+              aria-expanded={showVoiceControls}
             >
               {voiceEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
             </button>
@@ -320,7 +251,7 @@ const ChatWindow = ({
             title="Clear chat"
             aria-label="Clear chat"
           >
-            <RotateCcw size={15} />
+            <RotateCcw size={14} />
           </button>
 
           {/* Close Window */}
@@ -331,172 +262,159 @@ const ChatWindow = ({
             title="Close chat"
             aria-label="Close chat"
           >
-            <X size={17} />
+            <X size={16} />
           </button>
         </div>
       </header>
 
-      {/* Browser-Native Voice Controls & Privacy Bar */}
-      <div
-        className="jatin-chatbot-voice-bar"
-        role="region"
-        aria-label="Voice controls and privacy information"
-      >
-        <div className="jatin-chatbot-voice-controls-row">
-          {/* Voice-Off / Auto-Read Toggle */}
-          <button
-            type="button"
-            className={`jatin-chatbot-voice-toggle-pill ${
-              voiceEnabled ? 'jatin-chatbot-voice-toggle-pill--on' : ''
-            }`}
-            onClick={
-              voiceEnabled && onDisableVoice ? onDisableVoice : onToggleVoiceOutput
-            }
-            aria-label={voiceEnabled ? 'Turn voice off' : 'Turn voice on'}
-            aria-pressed={voiceEnabled}
-            title={
-              voiceEnabled
-                ? 'Voice auto-read is ON (Click for Voice Off)'
-                : 'Voice is OFF (Click to enable auto-read)'
-            }
-          >
-            {voiceEnabled ? <Volume2 size={12} /> : <VolumeX size={12} />}
-            <span>{voiceEnabled ? 'Voice On' : 'Voice Off'}</span>
-          </button>
-
-          {/* Play / Resume, Pause, and Stop Controls */}
-          <div
-            className="jatin-chatbot-tts-group"
-            role="group"
-            aria-label="Speech playback controls"
-          >
+      {/* Collapsible Voice Controls & Privacy Drawer */}
+      {showVoiceControls && (
+        <div
+          className="jatin-chatbot-voice-bar"
+          role="region"
+          aria-label="Voice controls and privacy information"
+        >
+          <div className="jatin-chatbot-voice-controls-row">
+            {/* Voice-Off / Auto-Read Toggle */}
             <button
               type="button"
-              className={`jatin-chatbot-tts-btn ${
-                isPlayingSpeech ? 'jatin-chatbot-tts-btn--active' : ''
+              className={`jatin-chatbot-voice-toggle-pill ${
+                voiceEnabled ? 'jatin-chatbot-voice-toggle-pill--on' : ''
               }`}
-              onClick={isPausedSpeech ? onResumeVoiceOutput : onPlayVoiceOutput}
-              disabled={!speechSynthesisSupported}
-              aria-label={
-                isPausedSpeech ? 'Resume voice output' : 'Play voice output'
+              onClick={
+                voiceEnabled && onDisableVoice ? onDisableVoice : onToggleVoiceOutput
               }
+              aria-label={voiceEnabled ? 'Turn voice off' : 'Turn voice on'}
+              aria-pressed={voiceEnabled}
               title={
-                !speechSynthesisSupported
-                  ? 'Speech synthesis is not supported in this browser'
-                  : isPausedSpeech
-                  ? 'Resume speaking'
-                  : 'Play latest response aloud'
+                voiceEnabled
+                  ? 'Voice auto-read is ON (Click for Voice Off)'
+                  : 'Voice is OFF (Click to enable auto-read)'
               }
             >
-              <Play size={11} />
-              <span>{isPausedSpeech ? 'Resume' : 'Play'}</span>
+              {voiceEnabled ? <Volume2 size={12} /> : <VolumeX size={12} />}
+              <span>{voiceEnabled ? 'On' : 'Off'}</span>
             </button>
 
-            <button
-              type="button"
-              className="jatin-chatbot-tts-btn"
-              onClick={onPauseVoiceOutput}
-              disabled={!speechSynthesisSupported || !isPlayingSpeech}
-              aria-label="Pause voice output"
-              title="Pause speech"
+            {/* Play / Resume, Pause, and Stop Controls */}
+            <div
+              className="jatin-chatbot-tts-group"
+              role="group"
+              aria-label="Speech playback controls"
             >
-              <Pause size={11} />
-              <span>Pause</span>
-            </button>
+              <button
+                type="button"
+                className={`jatin-chatbot-tts-btn ${
+                  isPlayingSpeech ? 'jatin-chatbot-tts-btn--active' : ''
+                }`}
+                onClick={isPausedSpeech ? onResumeVoiceOutput : onPlayVoiceOutput}
+                disabled={!speechSynthesisSupported}
+                aria-label={
+                  isPausedSpeech ? 'Resume voice output' : 'Play voice output'
+                }
+                title={
+                  !speechSynthesisSupported
+                    ? 'Speech synthesis is not supported in this browser'
+                    : isPausedSpeech
+                    ? 'Resume speaking'
+                    : 'Play latest response aloud'
+                }
+              >
+                <Play size={11} />
+              </button>
 
-            <button
-              type="button"
-              className="jatin-chatbot-tts-btn"
-              onClick={onStopVoiceOutput}
-              disabled={
-                !speechSynthesisSupported ||
-                (!isPlayingSpeech && !isPausedSpeech)
-              }
-              aria-label="Stop voice output"
-              title="Stop speech"
-            >
-              <Square size={10} />
-              <span>Stop</span>
-            </button>
+              <button
+                type="button"
+                className="jatin-chatbot-tts-btn"
+                onClick={onPauseVoiceOutput}
+                disabled={!speechSynthesisSupported || !isPlayingSpeech}
+                aria-label="Pause voice output"
+                title="Pause speech"
+              >
+                <Pause size={11} />
+              </button>
+
+              <button
+                type="button"
+                className="jatin-chatbot-tts-btn"
+                onClick={onStopVoiceOutput}
+                disabled={
+                  !speechSynthesisSupported ||
+                  (!isPlayingSpeech && !isPausedSpeech)
+                }
+                aria-label="Stop voice output"
+                title="Stop speech"
+              >
+                <Square size={10} />
+              </button>
+            </div>
+
+            {/* Speech Rate Selector */}
+            <label className="jatin-chatbot-voice-field">
+              <span className="jatin-chatbot-sr-only">Speech rate</span>
+              <select
+                className="jatin-chatbot-voice-select jatin-chatbot-rate-select"
+                aria-label="Speech rate"
+                value={speechRate}
+                onChange={(e) => onSpeechRateChange?.(Number(e.target.value))}
+                disabled={!speechSynthesisSupported}
+                title="Adjust speech rate"
+              >
+                {(speechRateOptions || SPEECH_RATE_OPTIONS).map((rateOpt) => (
+                  <option key={rateOpt} value={rateOpt}>
+                    {rateOpt}x
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {/* Browser Voice Selector */}
+            <label className="jatin-chatbot-voice-field jatin-chatbot-voice-field--grow">
+              <span className="jatin-chatbot-sr-only">Select voice</span>
+              <select
+                className="jatin-chatbot-voice-select"
+                aria-label="Select voice"
+                value={selectedVoiceURI}
+                onChange={(e) => onSelectVoice?.(e.target.value)}
+                disabled={!speechSynthesisSupported || availableVoices.length === 0}
+                title={
+                  availableVoices.length > 0
+                    ? 'Select speech synthesis voice'
+                    : 'Using default browser voice'
+                }
+              >
+                <option value="">
+                  {availableVoices.length > 0 ? 'Default Voice' : 'System Voice'}
+                </option>
+                {availableVoices.map((voice) => {
+                  const val = voice.voiceURI || voice.name;
+                  return (
+                    <option key={val} value={val}>
+                      {voice.name} ({voice.lang})
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
           </div>
 
-          {/* Speech Rate Selector */}
-          <label className="jatin-chatbot-voice-field">
-            <span className="jatin-chatbot-sr-only">Speech rate</span>
-            <select
-              className="jatin-chatbot-voice-select jatin-chatbot-rate-select"
-              aria-label="Speech rate"
-              value={speechRate}
-              onChange={(e) => onSpeechRateChange?.(Number(e.target.value))}
-              disabled={!speechSynthesisSupported}
-              title="Adjust speech rate"
-            >
-              {(speechRateOptions || SPEECH_RATE_OPTIONS).map((rateOpt) => (
-                <option key={rateOpt} value={rateOpt}>
-                  {rateOpt}x
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {/* Browser Voice Selector */}
-          <label className="jatin-chatbot-voice-field jatin-chatbot-voice-field--grow">
-            <span className="jatin-chatbot-sr-only">Select voice</span>
-            <select
-              className="jatin-chatbot-voice-select"
-              aria-label="Select voice"
-              value={selectedVoiceURI}
-              onChange={(e) => onSelectVoice?.(e.target.value)}
-              disabled={!speechSynthesisSupported || availableVoices.length === 0}
-              title={
-                availableVoices.length > 0
-                  ? 'Select speech synthesis voice'
-                  : 'Using default browser voice'
-              }
-            >
-              <option value="">
-                {availableVoices.length > 0
-                  ? 'Default Voice'
-                  : 'Default System Voice'}
-              </option>
-              {availableVoices.map((voice) => {
-                const val = voice.voiceURI || voice.name;
-                return (
-                  <option key={val} value={val}>
-                    {voice.name} ({voice.lang})
-                  </option>
-                );
-              })}
-            </select>
-          </label>
+          {/* Privacy & Browser Support Notice */}
+          <p className="jatin-chatbot-voice-privacy">
+            <ShieldCheck size={11} className="jatin-chatbot-voice-privacy-icon" aria-hidden="true" />
+            <span>{voicePrivacyNotice}</span>
+            {(!speechRecognitionSupported || !speechSynthesisSupported) && (
+              <span className="jatin-chatbot-voice-unsupported-note">
+                {' '}
+                •{' '}
+                {!speechRecognitionSupported && !speechSynthesisSupported
+                  ? 'Voice features are unsupported in this browser; typed chat remains available.'
+                  : !speechRecognitionSupported
+                  ? 'Voice input is unsupported in this browser; typed chat remains available.'
+                  : 'Voice output is unsupported in this browser; typed chat remains available.'}
+              </span>
+            )}
+          </p>
         </div>
-
-        {/* Privacy & Browser Support Notice */}
-        <p className="jatin-chatbot-voice-privacy">
-          <ShieldCheck size={11} className="jatin-chatbot-voice-privacy-icon" aria-hidden="true" />
-          <span>{voicePrivacyNotice}</span>
-          {(!speechRecognitionSupported || !speechSynthesisSupported) && (
-            <span className="jatin-chatbot-voice-unsupported-note">
-              {' '}
-              •{' '}
-              {!speechRecognitionSupported && !speechSynthesisSupported
-                ? 'Voice features are unsupported in this browser; typed chat remains available.'
-                : !speechRecognitionSupported
-                ? 'Voice input is unsupported in this browser; typed chat remains available.'
-                : 'Voice output is unsupported in this browser; typed chat remains available.'}
-            </span>
-          )}
-        </p>
-      </div>
-
-      {/* Recruiter Mode Active Panel */}
-      {recruiterMode && !showHistory && (
-        <RecruiterMode
-          recruiterMode={recruiterMode}
-          onToggleRecruiterMode={onToggleRecruiterMode}
-          onSelectQuery={onSendMessage}
-          disabled={isTyping}
-        />
       )}
 
       {/* Error State Banner */}
@@ -556,34 +474,10 @@ const ChatWindow = ({
 
           {sessionHistory.length === 0 ? (
             <div className="jatin-chatbot-empty-state">
-              <div className="jatin-chatbot-empty-icon">
-                <MessageSquarePlus size={22} />
-              </div>
               <h4 className="jatin-chatbot-empty-title">No questions asked yet</h4>
               <p className="jatin-chatbot-empty-desc">
-                Your session history is currently empty. Select a topic below to start exploring Jatin&apos;s portfolio:
+                Your session history will appear here once you start chatting.
               </p>
-              <div className="jatin-chatbot-starter-grid">
-                {STARTER_CARDS.map((card) => {
-                  const IconComp = card.icon;
-                  return (
-                    <button
-                      key={card.id}
-                      type="button"
-                      className="jatin-chatbot-starter-card"
-                      onClick={() => onSendMessage(card.query, 'empty_state')}
-                    >
-                      <div className="jatin-chatbot-starter-icon">
-                        <IconComp size={15} />
-                      </div>
-                      <div className="jatin-chatbot-starter-info">
-                        <span className="jatin-chatbot-starter-label">{card.label}</span>
-                        <span className="jatin-chatbot-starter-sub">{card.sub}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           ) : (
             <div className="jatin-chatbot-history-list">
@@ -617,8 +511,7 @@ const ChatWindow = ({
           >
             {messages.length === 0 ? (
               <div className="jatin-chatbot-empty-state">
-                <Sparkles size={22} />
-                <h4 className="jatin-chatbot-empty-title">Start a Conversation</h4>
+                <h4 className="jatin-chatbot-empty-title">Start a conversation</h4>
                 <p className="jatin-chatbot-empty-desc">
                   Ask anything about Jatin Patil&apos;s skills, projects, education, or credentials.
                 </p>
@@ -642,42 +535,9 @@ const ChatWindow = ({
               ))
             )}
 
-            {/* Interactive Starter Grid on initial welcome screen */}
-            {showStarterGrid && (
-              <div className="jatin-chatbot-starter-section" aria-label="Quick topic starters">
-                <span className="jatin-chatbot-starter-heading">
-                  <Sparkles size={11} /> Quick Explore
-                </span>
-                <div className="jatin-chatbot-starter-grid">
-                  {STARTER_CARDS.map((card) => {
-                    const IconComp = card.icon;
-                    return (
-                      <button
-                        key={card.id}
-                        type="button"
-                        className="jatin-chatbot-starter-card"
-                        onClick={() => onSendMessage(card.query, 'starter_card')}
-                      >
-                        <div className="jatin-chatbot-starter-icon">
-                          <IconComp size={15} />
-                        </div>
-                        <div className="jatin-chatbot-starter-info">
-                          <span className="jatin-chatbot-starter-label">{card.label}</span>
-                          <span className="jatin-chatbot-starter-sub">{card.sub}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {/* Typing Indicator */}
             {isTyping && (
               <div className="jatin-chatbot-msg-row" aria-label="Jatin AI is typing">
-                <div className="jatin-chatbot-msg-avatar" aria-hidden="true">
-                  <Bot size={15} />
-                </div>
                 <div className="jatin-chatbot-bubble jatin-chatbot-bubble--bot jatin-chatbot-typing">
                   <span className="jatin-chatbot-dot" />
                   <span className="jatin-chatbot-dot" />

@@ -4,7 +4,6 @@
  * Manages:
  * - Conversation messages with rich cards, clickable portfolio links & related follow-ups
  * - Multi-turn context & session history
- * - Recruiter Mode toggle & recruiter brief state
  * - Copy-to-clipboard with visual confirmation
  * - Contained smooth scrolling inside the chat message stream (never scrolling the main page)
  * - Browser-native Voice Input (SpeechRecognition / webkitSpeechRecognition) with listening/recognizing states & permission handling
@@ -13,8 +12,8 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import chatbotKnowledge, { PORTFOLIO_LINKS } from '../data/chatbotKnowledge';
-import { matchChatbotResponse, RECRUITER_SUGGESTIONS } from '../utils/responseGenerator';
+import chatbotKnowledge from '../data/chatbotKnowledge';
+import { matchChatbotResponse } from '../utils/responseGenerator';
 import { createInitialContext, updateContext } from '../utils/contextManager';
 import {
   VOICE_PRIVACY_NOTICE,
@@ -52,12 +51,7 @@ function createWelcomeMessage() {
     intent: 'welcome',
     confidence: 1,
     confidenceLevel: 'high',
-    links: [
-      { label: 'Projects', url: PORTFOLIO_LINKS.projects, type: 'section' },
-      { label: 'Skills', url: PORTFOLIO_LINKS.skills, type: 'section' },
-      { label: 'Certifications', url: PORTFOLIO_LINKS.certifications, type: 'section' },
-      { label: 'GitHub', url: PORTFOLIO_LINKS.github, type: 'github' },
-    ],
+    links: [],
     cards: null,
     relatedQuestions: [],
   };
@@ -83,8 +77,7 @@ export function useChatbot() {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
 
-  // Advanced UI states
-  const [recruiterMode, setRecruiterMode] = useState(false);
+  // UI states
   const [showHistory, setShowHistory] = useState(false);
   const [sessionHistory, setSessionHistory] = useState([]);
   const [copiedMessageId, setCopiedMessageId] = useState(null);
@@ -116,7 +109,6 @@ export function useChatbot() {
   const copyTimerRef = useRef(null);
   const recognizerRef = useRef(null);
   const contextRef = useRef(context);
-  const recruiterModeRef = useRef(recruiterMode);
   const voiceEnabledRef = useRef(voiceEnabled);
   const speechRateRef = useRef(speechRate);
   const selectedVoiceURIRef = useRef(selectedVoiceURI);
@@ -124,10 +116,6 @@ export function useChatbot() {
   useEffect(() => {
     contextRef.current = context;
   }, [context]);
-
-  useEffect(() => {
-    recruiterModeRef.current = recruiterMode;
-  }, [recruiterMode]);
 
   useEffect(() => {
     voiceEnabledRef.current = voiceEnabled;
@@ -461,10 +449,7 @@ export function useChatbot() {
       typingTimerRef.current = setTimeout(() => {
         try {
           const activeContext = contextRef.current;
-          const isRecruiter = recruiterModeRef.current;
-          const result = matchChatbotResponse(trimmed, chatbotKnowledge, activeContext, {
-            recruiterMode: isRecruiter,
-          });
+          const result = matchChatbotResponse(trimmed, chatbotKnowledge, activeContext);
 
           const botMessage = {
             id: `bot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -475,10 +460,8 @@ export function useChatbot() {
             confidence: result.confidence,
             confidenceLevel: result.confidenceLevel || 'high',
             cards: result.cards || null,
-            candidateSummary: result.candidateSummary || null,
             links: result.links || [],
             relatedQuestions: (result.suggestions || []).slice(0, 3),
-            recruiterHighlight: result.recruiterHighlight || null,
           };
 
           setMessages((prev) => [...prev, botMessage]);
@@ -555,18 +538,6 @@ export function useChatbot() {
     setError(null);
   }, []);
 
-  const toggleRecruiterMode = useCallback(() => {
-    setRecruiterMode((prev) => {
-      const next = !prev;
-      if (next) {
-        setSuggestions(RECRUITER_SUGGESTIONS);
-      } else {
-        setSuggestions(chatbotKnowledge.config.suggestedQuestions || []);
-      }
-      return next;
-    });
-  }, []);
-
   const toggleHistory = useCallback(() => {
     setShowHistory((prev) => !prev);
   }, []);
@@ -585,11 +556,7 @@ export function useChatbot() {
     setMessages([createWelcomeMessage()]);
     setContext(createInitialContext());
     setSessionHistory([]);
-    setSuggestions(
-      recruiterModeRef.current
-        ? RECRUITER_SUGGESTIONS
-        : chatbotKnowledge.config.suggestedQuestions || []
-    );
+    setSuggestions(chatbotKnowledge.config.suggestedQuestions || []);
     scrollToTop();
     try {
       inputRef.current?.focus({ preventScroll: true });
@@ -709,8 +676,6 @@ export function useChatbot() {
     isTyping,
     context,
     analytics,
-    recruiterMode,
-    toggleRecruiterMode,
     showHistory,
     toggleHistory,
     sessionHistory,
