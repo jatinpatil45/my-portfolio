@@ -193,7 +193,12 @@ const ChatWindow = ({
       {/* Header */}
       <header className="jatin-chatbot-header">
         <div className="jatin-chatbot-header-info">
-          <div className="jatin-chatbot-avatar" aria-hidden="true">
+          <div
+            className={`jatin-chatbot-avatar ${
+              isTyping ? 'jatin-chatbot-avatar--thinking' : ''
+            }`}
+            aria-hidden="true"
+          >
             <Bot size={16} />
           </div>
           <div className="jatin-chatbot-title-wrap">
@@ -246,7 +251,7 @@ const ChatWindow = ({
           {/* Clear Conversation */}
           <button
             type="button"
-            className="jatin-chatbot-icon-btn"
+            className="jatin-chatbot-icon-btn jatin-chatbot-icon-btn--refresh"
             onClick={onClearChat}
             title="Clear chat"
             aria-label="Clear chat"

@@ -21,7 +21,11 @@ const QuickReplies = ({ suggestions = [], onSelect, disabled = false }) => {
 
   return (
     <div className="jatin-chatbot-suggestions" aria-label="Suggested questions">
-      <div ref={listRef} className="jatin-chatbot-suggestions-list">
+      <div
+        key={suggestions.join('|')}
+        ref={listRef}
+        className="jatin-chatbot-suggestions-list"
+      >
         {suggestions.map((question) => (
           <button
             key={question}

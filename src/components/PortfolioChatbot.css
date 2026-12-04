@@ -111,38 +111,79 @@
   max-height: calc(100dvh - 168px);
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42);
+  background: hsl(var(--card) / 0.92);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid hsl(var(--border) / 0.95);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    0 0 0 1px hsl(var(--primary) / 0.08),
+    0 0 36px hsl(187 100% 42% / 0.08);
   transform-origin: bottom right;
   will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.jatin-chatbot-window::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    hsl(187 100% 45%),
+    hsl(270 80% 60%),
+    hsl(330 85% 60%),
+    hsl(187 100% 45%)
+  );
+  background-size: 220% 100%;
+  animation: jatinAccentFlow 6s linear infinite;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.jatin-chatbot-window:hover {
+  border-color: hsl(var(--primary) / 0.28);
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.52),
+    0 0 0 1px hsl(var(--primary) / 0.14),
+    0 0 42px hsl(187 100% 42% / 0.12);
 }
 
 .light .jatin-chatbot-window {
-  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+  background: hsl(var(--card) / 0.95);
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.15),
+    0 0 0 1px hsl(var(--primary) / 0.1);
 }
 
 .jatin-chatbot-window--opening {
-  animation: jatinWindowOpen 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: jatinWindowOpen 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .jatin-chatbot-window--closing {
-  animation: jatinWindowClose 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: jatinWindowClose 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
   pointer-events: none;
 }
 
 /* Header */
 .jatin-chatbot-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 14px;
-  background: hsl(var(--card));
-  border-bottom: 1px solid hsl(var(--border));
+  padding: 13px 14px 12px;
+  background:
+    radial-gradient(circle at 12% 0%, hsl(187 100% 42% / 0.11), transparent 58%),
+    radial-gradient(circle at 90% 0%, hsl(270 80% 60% / 0.09), transparent 52%),
+    hsl(var(--card) / 0.65);
+  border-bottom: 1px solid hsl(var(--border) / 0.85);
   flex-shrink: 0;
 }
 
@@ -155,15 +196,42 @@
 }
 
 .jatin-chatbot-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    hsl(187 100% 42% / 0.16),
+    hsl(270 80% 60% / 0.16)
+  );
+  border: 1px solid hsl(var(--primary) / 0.3);
+  color: hsl(var(--primary));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.jatin-chatbot-avatar:hover {
+  transform: scale(1.06) rotate(-4deg);
+  border-color: hsl(var(--primary) / 0.6);
+}
+
+.jatin-chatbot-avatar--thinking {
+  animation: jatinAvatarBreathe 1.4s ease-in-out infinite;
+  border-color: hsl(var(--primary) / 0.7);
+}
+
+.jatin-chatbot-avatar--thinking::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 13px;
+  border: 1.5px solid hsl(187 100% 48% / 0.55);
+  animation: jatinPulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  pointer-events: none;
 }
 
 .jatin-chatbot-title-wrap {
@@ -173,7 +241,7 @@
 
 .jatin-chatbot-title {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.25;
   color: hsl(var(--foreground));
@@ -186,24 +254,35 @@
 .jatin-chatbot-status {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   margin-top: 2px;
   font-size: 11px;
   color: hsl(var(--muted-foreground));
 }
 
 .jatin-chatbot-status-dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background-color: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
   flex-shrink: 0;
+}
+
+.jatin-chatbot-status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background-color: rgba(16, 185, 129, 0.55);
+  animation: jatinStatusPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .jatin-chatbot-header-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
@@ -219,16 +298,32 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-icon-btn:hover {
-  background: hsl(var(--muted));
+  background: hsl(var(--muted) / 0.85);
   color: hsl(var(--foreground));
+  transform: translateY(-1px);
+}
+
+.jatin-chatbot-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.jatin-chatbot-icon-btn--refresh svg {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jatin-chatbot-icon-btn--refresh:hover svg {
+  transform: rotate(-180deg);
 }
 
 .jatin-chatbot-icon-btn--active {
-  background: hsl(var(--primary) / 0.12);
+  background: hsl(var(--primary) / 0.14);
   color: hsl(var(--primary));
 }
 
@@ -240,13 +335,14 @@
   height: 13px;
   padding: 0 3px;
   border-radius: 999px;
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
+  background: linear-gradient(135deg, hsl(187 100% 42%), hsl(270 80% 58%));
+  color: #ffffff;
   font-size: 8.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  animation: jatinPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Collapsible Voice Controls Drawer */
@@ -263,14 +359,14 @@
 }
 
 .jatin-chatbot-voice-bar {
-  padding: 8px 14px;
-  background: hsl(var(--muted) / 0.4);
-  border-bottom: 1px solid hsl(var(--border));
+  padding: 9px 14px;
+  background: hsl(var(--muted) / 0.42);
+  border-bottom: 1px solid hsl(var(--border) / 0.85);
   display: flex;
   flex-direction: column;
   gap: 6px;
   flex-shrink: 0;
-  animation: jatinMsgIn 0.18s ease forwards;
+  animation: jatinDrawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .jatin-chatbot-voice-controls-row {
@@ -475,40 +571,49 @@
   width: 30px;
   height: 30px;
   border-radius: 9999px;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--card));
-  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--primary) / 0.35);
+  background: hsl(var(--card) / 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: hsl(var(--primary));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
   opacity: 0;
   pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.15s ease;
+  transform: translateY(8px) scale(0.9);
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    color 0.18s ease;
   z-index: 4;
 }
 
 .jatin-chatbot-scroll-btn--visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 .jatin-chatbot-scroll-btn:hover {
-  background: hsl(var(--muted));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  transform: translateY(-2px) scale(1.04);
 }
 
 /* Message Rows & Bubbles */
 .jatin-chatbot-msg-row {
   display: flex;
   align-items: flex-start;
-  animation: jatinMsgIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: jatinBotMsgIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .jatin-chatbot-msg-row--user {
   justify-content: flex-end;
+  animation: jatinUserMsgIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .jatin-chatbot-bubble-group {
@@ -528,18 +633,25 @@
   line-height: 1.55;
   word-wrap: break-word;
   overflow-wrap: anywhere;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .jatin-chatbot-bubble--bot {
-  background: hsl(var(--muted) / 0.65);
+  background: hsl(var(--muted) / 0.58);
   color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border) / 0.78);
   border-radius: 14px 14px 14px 4px;
 }
 
+.jatin-chatbot-bubble--bot:hover {
+  border-color: hsl(var(--primary) / 0.26);
+}
+
 .jatin-chatbot-bubble--user {
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
+  background: linear-gradient(135deg, hsl(187 96% 38%), hsl(270 76% 56%));
+  color: #ffffff;
   border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 6px 18px hsl(187 100% 42% / 0.2);
 }
 
 .jatin-chatbot-bubble p {
@@ -555,30 +667,74 @@
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
+  transition: opacity 0.15s ease;
 }
 
 .jatin-chatbot-link:hover {
   opacity: 0.8;
 }
 
-/* Minimal Project & Certification Cards */
+/* Dynamic Project & Certification Cards */
 .jatin-chatbot-cards-grid {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
 }
 
 .jatin-chatbot-card {
+  position: relative;
+  overflow: hidden;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: hsl(var(--background));
-  border: 1px solid hsl(var(--border));
-  transition: border-color 0.15s ease;
+  border-radius: 11px;
+  background: hsl(var(--background) / 0.82);
+  border: 1px solid hsl(var(--border) / 0.9);
+  animation: jatinCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    border-color 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.jatin-chatbot-card:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.jatin-chatbot-card:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.jatin-chatbot-card:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.jatin-chatbot-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    hsl(var(--primary) / 0.09) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
 .jatin-chatbot-card:hover {
-  border-color: hsl(var(--foreground) / 0.25);
+  border-color: hsl(var(--primary) / 0.42);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.light .jatin-chatbot-card:hover {
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.jatin-chatbot-card:hover::before {
+  transform: translateX(120%);
 }
 
 .jatin-chatbot-card-header {
@@ -655,17 +811,25 @@
   color: hsl(var(--foreground));
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-card-link--primary {
   color: hsl(var(--primary));
-  border-color: hsl(var(--primary) / 0.35);
+  border-color: hsl(var(--primary) / 0.38);
+  background: hsl(var(--primary) / 0.08);
 }
 
 .jatin-chatbot-card-link:hover,
 .jatin-chatbot-card-btn:hover {
-  background: hsl(var(--muted));
+  background: hsl(var(--primary) / 0.14);
+  border-color: hsl(var(--primary) / 0.55);
+  color: hsl(var(--primary));
+  transform: translateY(-1px);
 }
 
 /* Action Link Pills */
@@ -687,12 +851,18 @@
   background: transparent;
   border: 1px solid hsl(var(--border));
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-link-pill:hover {
-  background: hsl(var(--muted));
-  border-color: hsl(var(--foreground) / 0.25);
+  background: hsl(var(--primary) / 0.12);
+  border-color: hsl(var(--primary) / 0.45);
+  color: hsl(var(--primary));
+  transform: translateY(-1px);
 }
 
 /* Quiet Message Meta Footer */
@@ -753,6 +923,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: jatinPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .jatin-chatbot-history-header {
@@ -811,11 +982,16 @@
   color: hsl(var(--foreground));
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-history-item:hover {
-  background: hsl(var(--muted) / 0.6);
+  background: hsl(var(--primary) / 0.08);
+  border-color: hsl(var(--primary) / 0.38);
+  transform: translateX(3px);
 }
 
 .jatin-chatbot-history-item-top {
@@ -862,32 +1038,53 @@
 
 /* Typing Indicator */
 .jatin-chatbot-typing {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 12px 14px;
+  gap: 5px;
+  padding: 12px 15px;
+}
+
+.jatin-chatbot-typing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--primary) / 0.12) 50%,
+    transparent 100%
+  );
+  animation: jatinTypingShimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .jatin-chatbot-dot {
-  width: 6px;
-  height: 6px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
-  background: hsl(var(--muted-foreground));
-  animation: jatinDotBounce 1.2s ease-in-out infinite;
+  background: hsl(187 100% 45%);
+  box-shadow: 0 0 8px hsl(187 100% 45% / 0.5);
+  animation: jatinDotBounce 1.15s ease-in-out infinite;
 }
 
 .jatin-chatbot-dot:nth-child(2) {
-  animation-delay: 0.16s;
+  background: hsl(228 90% 62%);
+  box-shadow: 0 0 8px hsl(228 90% 62% / 0.45);
+  animation-delay: 0.15s;
 }
 
 .jatin-chatbot-dot:nth-child(3) {
-  animation-delay: 0.32s;
+  background: hsl(270 80% 60%);
+  box-shadow: 0 0 8px hsl(270 80% 60% / 0.45);
+  animation-delay: 0.3s;
 }
 
 /* Single-Row Horizontal Quick Replies Strip */
 .jatin-chatbot-suggestions {
   padding: 6px 12px 4px;
-  background: hsl(var(--card));
+  background: transparent;
   flex-shrink: 0;
 }
 
@@ -900,7 +1097,7 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 2px 0;
+  padding: 3px 0;
 }
 
 .jatin-chatbot-suggestions-list::-webkit-scrollbar {
@@ -913,19 +1110,47 @@
   padding: 5px 11px;
   border-radius: 9999px;
   border: 1px solid hsl(var(--border));
-  background: hsl(var(--muted) / 0.4);
+  background: hsl(var(--muted) / 0.45);
   color: hsl(var(--muted-foreground));
   font-family: inherit;
   font-size: 11.5px;
   line-height: 1.25;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  animation: jatinChipIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.jatin-chatbot-chip:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.jatin-chatbot-chip:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.jatin-chatbot-chip:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.jatin-chatbot-chip:nth-child(5) {
+  animation-delay: 0.16s;
 }
 
 .jatin-chatbot-chip:hover:not(:disabled) {
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
-  border-color: hsl(var(--foreground) / 0.25);
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.45);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px hsl(var(--primary) / 0.12);
+}
+
+.jatin-chatbot-chip:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .jatin-chatbot-chip:disabled {
@@ -938,7 +1163,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  background: hsl(var(--card));
+  background: transparent;
 }
 
 .jatin-chatbot-voice-status {
@@ -1024,15 +1249,19 @@
   align-items: center;
   gap: 4px;
   padding: 4px 5px 4px 12px;
-  border-radius: 12px;
+  border-radius: 13px;
   border: 1px solid hsl(var(--border));
-  background: hsl(var(--muted) / 0.45);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  background: hsl(var(--muted) / 0.48);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.22s ease;
 }
 
 .jatin-chatbot-composer:focus-within {
-  border-color: hsl(var(--foreground) / 0.35);
-  background: hsl(var(--muted) / 0.6);
+  border-color: hsl(var(--primary) / 0.65);
+  background: hsl(var(--muted) / 0.65);
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.14);
 }
 
 .jatin-chatbot-input {
@@ -1059,14 +1288,15 @@
 .jatin-chatbot-composer-actions {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .jatin-chatbot-composer-btn {
+  position: relative;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: none;
   background: transparent;
   color: hsl(var(--muted-foreground));
@@ -1074,17 +1304,35 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-composer-btn:hover:not(:disabled) {
   background: hsl(var(--muted));
   color: hsl(var(--foreground));
+  transform: scale(1.06);
+}
+
+.jatin-chatbot-composer-btn:active:not(:disabled) {
+  transform: scale(0.92);
 }
 
 .jatin-chatbot-mic-btn--listening {
   color: #ef4444 !important;
-  background: rgba(239, 68, 68, 0.12) !important;
+  background: rgba(239, 68, 68, 0.14) !important;
+}
+
+.jatin-chatbot-mic-btn--listening::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  animation: jatinPulseRing 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+  pointer-events: none;
 }
 
 .jatin-chatbot-mic-btn--unsupported {
@@ -1094,62 +1342,172 @@
 .jatin-chatbot-send-btn {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: none;
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
+  background: linear-gradient(135deg, hsl(187 100% 42%), hsl(270 80% 58%));
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 4px 12px hsl(187 100% 42% / 0.28);
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.jatin-chatbot-send-btn svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .jatin-chatbot-send-btn:hover:not(:disabled) {
-  opacity: 0.88;
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 6px 16px hsl(187 100% 42% / 0.42);
+}
+
+.jatin-chatbot-send-btn:hover:not(:disabled) svg {
+  transform: translate(1px, -1px);
 }
 
 .jatin-chatbot-send-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 .jatin-chatbot-send-btn:disabled {
-  opacity: 0.3;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  opacity: 0.45;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 /* Animations */
+@keyframes jatinAccentFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
 @keyframes jatinWindowOpen {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translate3d(0, 14px, 0) scale(0.94);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes jatinWindowClose {
   0% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    transform: translate3d(0, 12px, 0) scale(0.94);
   }
 }
 
-@keyframes jatinMsgIn {
+@keyframes jatinBotMsgIn {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(-8px, 10px, 0) scale(0.98);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jatinUserMsgIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(8px, 10px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jatinCardIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jatinChipIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jatinDrawerIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jatinPanelIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jatinPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jatinAvatarBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes jatinTypingShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
   }
 }
 
@@ -1157,12 +1515,24 @@
   0%,
   80%,
   100% {
-    transform: translateY(0);
-    opacity: 0.35;
+    transform: translateY(0) scale(0.9);
+    opacity: 0.45;
   }
   40% {
-    transform: translateY(-4px);
-    opacity: 0.9;
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes jatinStatusPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 
@@ -1198,6 +1568,24 @@
   }
   50% {
     transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jatin-chatbot-window,
+  .jatin-chatbot-window::before,
+  .jatin-chatbot-fab--closed::after,
+  .jatin-chatbot-fab-badge,
+  .jatin-chatbot-status-dot::after,
+  .jatin-chatbot-avatar--thinking,
+  .jatin-chatbot-avatar--thinking::after,
+  .jatin-chatbot-msg-row,
+  .jatin-chatbot-card,
+  .jatin-chatbot-chip,
+  .jatin-chatbot-dot,
+  .jatin-chatbot-typing::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
