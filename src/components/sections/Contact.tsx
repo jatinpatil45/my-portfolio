@@ -70,7 +70,7 @@ const Contact = () => {
               </div>
 
               <h3 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-                Ready to Build Something <span className="text-gradient">Amazing</span>?
+                Ready to Build Something Amazing?
               </h3>
 
               <p className="text-muted-foreground max-w-xl mx-auto mb-8">
