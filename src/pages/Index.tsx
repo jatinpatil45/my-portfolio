@@ -1,4 +1,3 @@
-import ParticleBackground from '@/components/ParticleBackground';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
@@ -13,9 +12,6 @@ import Footer from '@/components/Footer';
 const Index = () => {
   return (
     <div className="relative min-h-screen bg-background overflow-x-hidden noise-overlay">
-      {/* Particle Background */}
-      <ParticleBackground />
-
       {/* Navigation */}
       <Navbar />
 

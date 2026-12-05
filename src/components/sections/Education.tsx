@@ -80,7 +80,7 @@ const Education = () => {
                         </h3>
                         <p className="text-primary font-medium">{edu.field}</p>
                       </div>
-                      <span className="px-3 py-1 text-xs font-mono rounded-full bg-secondary/20 text-secondary border border-secondary/30">
+                      <span className="px-3 py-1 text-xs font-mono rounded-full bg-accent-soft/75 text-primary border border-primary/25">
                         {edu.status}
                       </span>
                     </div>

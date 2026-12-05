@@ -109,6 +109,11 @@ describe('Jatin AI - Rule-Based Matcher & Knowledge Base', () => {
     expect(cloneRes.intent).toBe('project_detail');
     expect(cloneRes.reply).toContain('https://github.com/jatinpatil45/Ai-Web-clone-builder');
 
+    const civicRes = matchChatbotResponse('tell me about CivicPulse');
+    expect(civicRes.intent).toBe('project_detail');
+    expect(civicRes.reply).toContain('https://github.com/jatinpatil45/CivicPluse');
+    expect(civicRes.reply).toContain('https://civicpluse-mu.vercel.app');
+
     const eduRes = matchChatbotResponse('which university does jatin study at?');
     expect(eduRes.intent).toBe('education');
     expect(eduRes.reply).toContain('UPL University of Sustainable Technology');
@@ -249,7 +254,6 @@ describe('Advanced API-Free Intelligence Engine (8 Core Requirements)', () => {
     const turn2 = matchChatbotResponse('Which one uses Python?', chatbotKnowledge, ctx);
     expect(turn2.intent).toBe('project_detail');
     expect(turn2.matchResult.followUpType).toBe('project_list_filter');
-    expect(turn2.reply).toContain('Smart City Traffic Analyzer');
     expect(turn2.reply).toContain('AI-Powered Sales Forecaster');
     expect(turn2.reply).toContain('Python');
 
@@ -309,7 +313,7 @@ describe('Advanced API-Free Intelligence Engine (8 Core Requirements)', () => {
 
     const structured = getStructuredRecommendations(skillTurn.matchResult, ctx, chatbotKnowledge);
     expect(structured.projects.length).toBeGreaterThan(0);
-    expect(structured.projects.some((p) => p.title.includes('Smart City'))).toBe(true);
+    expect(structured.projects.some((p) => p.title.includes('Sales Forecaster'))).toBe(true);
     expect(structured.skills.length).toBeGreaterThan(0);
     expect(structured.sections.length).toBeGreaterThan(0);
 
@@ -435,8 +439,11 @@ describe('Jatin AI 3.0 Knowledge Graph, Structured Schema, Analytics & Voice', (
     const graph = createKnowledgeGraph(chatbotKnowledge);
 
     const pythonProjects = graph.getProjectsBySkill('Python');
-    expect(pythonProjects.length).toBeGreaterThanOrEqual(2);
-    expect(pythonProjects.some((p) => p.title.includes('Smart City'))).toBe(true);
+    expect(pythonProjects.length).toBeGreaterThanOrEqual(1);
+    expect(pythonProjects.some((p) => p.title.includes('Sales Forecaster'))).toBe(true);
+
+    const firebaseProjects = graph.getProjectsBySkill('Firebase');
+    expect(firebaseProjects.some((p) => p.title === 'CivicPulse')).toBe(true);
 
     const studyMateTech = graph.getTechnologiesByProject('AI Study Assistant');
     expect(studyMateTech).toContain('React');

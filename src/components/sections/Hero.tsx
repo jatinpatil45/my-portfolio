@@ -1,26 +1,23 @@
-import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
-
-import TypingAnimation from '../TypingAnimation';
-import TiltCard from '../TiltCard';
-import ScrollReveal from '../ScrollReveal';
-import SectionHeading from '../SectionHeading';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Mail, MapPin } from 'lucide-react';
 
 const Hero = () => {
+  const prefersReducedMotion = useReducedMotion();
+
   const socialLinks = [
     {
-      icon: (props: any) => (
+      icon: (props: { className?: string }) => (
         <img
           src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
           alt="GitHub"
-          className={`invert [.light_&]:invert-0 ${props.className || ''}`}
+          className={`dark:invert ${props.className || ''}`}
         />
       ),
       href: 'https://github.com/jatinpatil45',
-      label: 'GitHub'
+      label: 'GitHub',
     },
     {
-      icon: (props: any) => (
+      icon: (props: { className?: string }) => (
         <img
           src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linkedin/linkedin-original.svg"
           alt="LinkedIn"
@@ -28,152 +25,232 @@ const Hero = () => {
         />
       ),
       href: 'https://linkedin.com/in/jatin-patil-b75146376',
-      label: 'LinkedIn'
+      label: 'LinkedIn',
     },
     {
-      icon: (props: any) => (
-        <svg viewBox="0 0 24 24" {...props}>
-          <path fill="#EA4335" d="M24 4.5v15c0 .85-.65 1.5-1.5 1.5H21V7.38l-9 5.65-9-5.65V21H1.5c-.85 0-1.5-.65-1.5-1.5v-15c0-.4.15-.75.45-1.05.3-.3.65-.45 1.05-.45H3.4l8.6 5.4 8.6-5.4h1.95c.4 0 .75.15 1.05.45.3.3.45.65.45 1.05z" />
-        </svg>
-      ),
+      icon: (props: { className?: string }) => <Mail className={props.className || ''} />,
       href: 'mailto:jatinpatil2233@gmail.com',
-      label: 'Email'
+      label: 'Email',
     },
   ];
 
+  const disciplines = ['Artificial Intelligence', 'Data Science', 'Software Development'];
+
+  const fadeUp = (delay = 0) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 22 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
+
   return (
-    <section id="home" className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-10 overflow-hidden">
-      {/* Grid background */}
-      <div className="absolute inset-0 bg-grid opacity-30" />
+    <section
+      id="home"
+      className="relative min-h-screen flex flex-col justify-between pt-28 md:pt-36 pb-10 overflow-hidden bg-background"
+    >
+      {/* Subtle architectural background geometry */}
+      <div className="absolute inset-0 bg-grid opacity-[0.26] pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="absolute -top-24 right-[-8%] w-[34rem] h-[34rem] rounded-full orb-primary"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-8 -left-24 w-[28rem] h-[28rem] rounded-full orb-secondary"
+      />
+      {/* Hairline vertical architectural guide on wide screens */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block absolute top-0 bottom-0 left-[58.333%] w-px bg-border/55 pointer-events-none"
+      />
 
-      {/* Gradient orbs (GPU radial gradients without expensive blur filters) */}
-      <div className="absolute top-1/4 -left-32 w-[32rem] h-[32rem] rounded-full orb-primary" />
-      <div className="absolute bottom-1/4 -right-32 w-[32rem] h-[32rem] rounded-full orb-secondary" />
-
-      <div className="container relative z-10 px-6">
-        <ScrollReveal>
-          <SectionHeading
-            label="Home"
-            title=""
-            description=""
-          />
-        </ScrollReveal>
-
-        <TiltCard className="max-w-4xl mx-auto" tiltAmount={5}>
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            className="text-center"
-          >
-            {/* Code-like intro */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="font-mono text-primary text-sm md:text-base mb-4"
+      <div className="container relative z-10 px-6 max-w-7xl mx-auto flex-1 flex items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center w-full py-6 md:py-10">
+          {/* LEFT EDITORIAL COLUMN (7 cols) */}
+          <div className="lg:col-span-7 lg:pr-10">
+            {/* Editorial Eyebrow / Masthead */}
+            <motion.div
+              {...fadeUp(0.05)}
+              className="flex flex-wrap items-center gap-3 mb-7"
             >
-              {'<Developer>'}
-            </motion.p>
+              <span className="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-primary">
+                <span className="w-8 h-px bg-primary" aria-hidden="true" />
+                Jatin Patil
+              </span>
+              <span className="text-border" aria-hidden="true">
+                /
+              </span>
+              <span className="text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                Computer Engineering Student
+              </span>
+            </motion.div>
 
-            {/* Name */}
+            {/* Expressive Display Headline */}
             <motion.h1
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-              className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6"
+              {...fadeUp(0.14)}
+              className="font-serif font-normal text-foreground text-5xl sm:text-6xl lg:text-[4.35rem] xl:text-[4.85rem] leading-[1.03] tracking-[-0.02em] mb-7"
             >
-              <span className="text-gradient">Jatin</span>
-              <span className="text-gradient"> Patil</span>
+              Building thoughtful digital experiences through{' '}
+              <em className="italic text-primary">code, data &amp; intelligence.</em>
             </motion.h1>
 
-            {/* Tagline with typing effect */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8 }}
-              className="text-xl md:text-2xl lg:text-3xl text-muted-foreground mb-8 h-16 flex items-center justify-center"
-            >
-              <TypingAnimation
-                text="Engineering Intelligent Solutions: Where Data Science Meets Modern Web Development."
-                speed={35}
-                delay={1200}
-              />
-            </motion.div>
-
-            {/* Role badges */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.2 }}
-              className="flex flex-wrap justify-center gap-3 mb-10"
-            >
-              {['AI/ML Engineer', 'Full Stack Developer', 'Data Scientist'].map((role, index) => (
-                <motion.span
-                  key={role}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 1.4 + index * 0.1 }}
-                  className="px-4 py-2 text-sm font-mono rounded-full glass-card neon-border text-primary"
-                >
-                  {role}
-                </motion.span>
-              ))}
-            </motion.div>
-
-            {/* Social Links */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.6 }}
-              className="flex justify-center gap-4"
-            >
-              {socialLinks.map((social, index) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-3 rounded-xl glass-card glow-cyan hover:glow-purple transition-all duration-300 group"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.8 + index * 0.1 }}
-                >
-                  <social.icon className="w-6 h-6 transition-transform group-hover:scale-110" />
-                </motion.a>
-              ))}
-            </motion.div>
-
-            {/* Code-like outro */}
+            {/* Editorial Introduction */}
             <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 2.2 }}
-              className="font-mono text-primary text-sm md:text-base mt-8"
+              {...fadeUp(0.24)}
+              className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl mb-8"
             >
-              {'</Developer>'}
+              I&apos;m <strong className="font-semibold text-foreground">Jatin Patil</strong>, a
+              B.E. Computer Engineering student at UPL University of Sustainable Technology exploring
+              the craft of intelligent systems—bridging{' '}
+              <span className="text-foreground font-medium">AI</span>,{' '}
+              <span className="text-foreground font-medium">Data Science</span>, and modern{' '}
+              <span className="text-foreground font-medium">Software Development</span>.
             </motion.p>
-          </motion.div>
-        </TiltCard>
 
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.5 }}
-          className="mt-10 flex justify-center"
-        >
-          <a
-            href="#about"
-            className="flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors animate-float"
+            {/* Primary & Secondary CTAs */}
+            <motion.div
+              {...fadeUp(0.32)}
+              className="flex flex-wrap items-center gap-4 mb-10"
+            >
+              <a
+                href="#projects"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-primary text-primary-foreground text-sm font-medium tracking-wide hover:bg-primary-hover transition-all duration-300 shadow-[0_10px_24px_rgba(184,92,56,0.22)] hover:shadow-[0_14px_30px_rgba(152,71,45,0.28)] hover:-translate-y-0.5"
+              >
+                <span>Explore Projects</span>
+                <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+              </a>
+
+              <a
+                href="#contact"
+                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-surface text-foreground border border-border text-sm font-medium tracking-wide hover:border-primary hover:text-primary transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <span>Contact Me</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </motion.div>
+
+            {/* Hairline Rule + Discipline Index & Socials */}
+            <motion.div
+              {...fadeUp(0.4)}
+              className="pt-7 border-t border-border/80 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+            >
+              {/* Discipline Focus Tags */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {disciplines.map((item, idx) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-2 text-xs font-mono text-muted-foreground"
+                  >
+                    <span className="text-primary/80">0{idx + 1}</span>
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+
+              {/* Existing Social Links */}
+              <div className="flex items-center gap-2.5">
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target={social.href.startsWith('mailto:') ? undefined : '_blank'}
+                    rel={social.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                    aria-label={social.label}
+                    title={social.label}
+                    className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-foreground hover:border-primary hover:text-primary hover:-translate-y-0.5 transition-all duration-300"
+                  >
+                    <social.icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* RIGHT ASYMMETRICAL VISUAL COLUMN (5 cols) */}
+          <motion.div
+            {...(prefersReducedMotion
+              ? {}
+              : {
+                  initial: { opacity: 0, y: 28 },
+                  animate: { opacity: 1, y: 0 },
+                  transition: { duration: 0.75, delay: 0.2, ease: [0.22, 1, 0.36, 1] as const },
+                })}
+            className="lg:col-span-5 lg:pl-8"
           >
-            <span className="text-xs font-mono">scroll</span>
-            <ChevronDown className="w-5 h-5" />
-          </a>
-        </motion.div>
+            <div className="relative max-w-[390px] mx-auto lg:ml-auto lg:mr-0">
+              {/* Minimal Geometric Offset Accent Block */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-4 -right-4 w-full h-full rounded-[1.5rem] border border-primary/35 bg-accent-soft/35 pointer-events-none"
+              />
+              {/* Subtle geometric terracotta corner mark */}
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-5 -left-5 w-20 h-20 rounded-full border border-border bg-background-secondary/70 pointer-events-none"
+              />
+
+              {/* Main Editorial Portrait Card */}
+              <div className="relative rounded-[1.5rem] bg-surface border border-border overflow-hidden shadow-[0_24px_60px_rgba(37,37,33,0.1)]">
+                {/* Top Folio Bar */}
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/80 bg-surface">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
+                    Portfolio · 01
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-foreground">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    BE · Sem 6
+                  </span>
+                </div>
+
+                {/* Portrait Image */}
+                <div className="relative aspect-[4/4.6] overflow-hidden bg-background-secondary">
+                  <img
+                    src="/images/profile.jpg?v=2"
+                    alt="Jatin Patil"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-foreground/30 via-transparent to-transparent pointer-events-none"
+                  />
+                </div>
+
+                {/* Editorial Caption Footer */}
+                <div className="px-5 py-4 bg-surface border-t border-border/80 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-serif text-xl text-foreground leading-none">
+                      Jatin Patil
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      AI/ML · Full Stack · Data Science
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background-secondary/80 border border-border text-[11px] font-mono text-muted-foreground shrink-0">
+                    <MapPin className="w-3 h-3 text-primary" />
+                    <span>Gujarat, IN</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
       </div>
+
+      {/* Subtle Scroll Cue in Clean Document Flow */}
+      <motion.div
+        {...fadeUp(0.5)}
+        className="relative z-10 mt-6 flex justify-center"
+      >
+        <a
+          href="#about"
+          className="group inline-flex flex-col items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors duration-300"
+        >
+          <span className="text-[11px] font-mono uppercase tracking-[0.22em]">Scroll</span>
+          <ChevronDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-1" />
+        </a>
+      </motion.div>
     </section>
   );
 };

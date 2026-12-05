@@ -246,7 +246,7 @@ export function generateResponse(
           reply:
             `🤖 **${intro.name}'s AI & Machine Learning Focus:**\n\n` +
             `• **Verified AI/ML Toolkit:** TensorFlow, OpenCV, Scikit-Learn, Pandas, NumPy, Deep Learning, Computer Vision, Linear Regression, Prompt Engineering.\n` +
-            `• **Applied AI/ML Projects:** **AI Study Assistant (StudyMate AI)**, **Smart City Traffic Analyzer** (Computer Vision), and **AI-Powered Sales Forecaster** (Predictive Modeling).\n` +
+            `• **Applied AI/ML Projects:** **AI Study Assistant (StudyMate AI)**, **AI Web Clone Builder**, and **AI-Powered Sales Forecaster** (Predictive Modeling).\n` +
             `• **AI Credentials:** Foundation Course on AI Readiness (IICT, Sep 2026), Use AI as a Creative or Expert Partner (Google/Coursera, Aug 2026), Machine Learning Using Python (Simplilearn SkillUp, May 2026), and Build a Computer Vision App with Azure Cognitive Services (Microsoft Learn, Sep 2024).\n` +
             `• **Projects Section:** ${PORTFOLIO_LINKS.projects}`,
         });
@@ -326,7 +326,7 @@ export function generateResponse(
             `• **Academic Focus:** B.E. Computer Engineering (3rd Year, Sem 6) with academic focus in **Data Science**.\n` +
             `• **Data Science Toolkit:** Python, Pandas, NumPy, Scikit-Learn, Linear Regression, SQL.\n` +
             `• **Verified Certification:** *The Ultimate Job Ready Data Science Course* — CodeWithHarry (2025).\n` +
-            `• **Applied Projects:** **AI-Powered Sales Forecaster** (Python, Pandas, Scikit-Learn, Linear Regression) & **Smart City Traffic Analyzer** (Python, TensorFlow, OpenCV).\n` +
+            `• **Applied Projects:** **AI-Powered Sales Forecaster** (Python, Pandas, Linear Regression, Matplotlib) & **AI Study Assistant (StudyMate AI)**.\n` +
             `• **Skills Section:** ${PORTFOLIO_LINKS.skills}`,
         });
       }
@@ -599,7 +599,7 @@ export function generateResponse(
           `• **Experience Disclosure:** Undergraduate student — no formal corporate employment or commercial industry experience is claimed. Practical background comes from academic coursework, self-driven software/AI projects, hackathons, and campus leadership.\n` +
           `• **Programming Languages:** Python, JavaScript, TypeScript, Java, C, C++, SQL, HTML/CSS.\n` +
           `• **Technical Stack:** React, Node.js, TensorFlow, OpenCV, Pandas, NumPy, Scikit-Learn, Tailwind CSS, Firebase, MongoDB (plus currently learning Google Cloud Cybersecurity).\n` +
-          `• **Key Portfolio Projects:** AI Study Assistant (StudyMate AI), AI Web Clone Builder, Smart City Traffic Analyzer, and AI-Powered Sales Forecaster.\n` +
+          `• **Key Portfolio Projects:** AI Study Assistant (StudyMate AI), AI Web Clone Builder, CivicPulse, and AI-Powered Sales Forecaster.\n` +
           `• **Leadership & Credentials:** Google Student Ambassador, ${certList.length || 9} verified certifications (Google/Coursera, Microsoft Learn, IICT, CodeWithHarry, Simplilearn SkillUp, LetsUpgrade), and 2 national hackathon participation certificates.\n` +
           `• **Availability:** ${contact.availability}\n` +
           `• **Direct Contact:** mailto:${contact.email} | LinkedIn: ${contact.linkedin} | GitHub: ${contact.github}`,
@@ -644,8 +644,8 @@ export function generateResponse(
         cards: { type: 'projects', items: projectList.filter((p) => p.featured).slice(0, 3) },
         reply:
           `⚖️ **Comparing Jatin's Core Engineering Domains:**\n\n` +
-          `• **AI/ML & Data Science Track:** Uses **Python, TensorFlow, OpenCV, Pandas, Scikit-Learn, and Linear Regression** in projects like **Smart City Traffic Analyzer** and **AI-Powered Sales Forecaster**.\n` +
-          `• **Full-Stack & AI Web Track:** Uses **React, TypeScript, Node.js, Tailwind CSS, Firebase, MongoDB, and Gemini AI** in live SaaS apps like **AI Study Assistant (StudyMate AI)** and **AI Web Clone Builder**.\n\n` +
+          `• **AI/ML & Data Science Track:** Uses **Python, TensorFlow, OpenCV, Pandas, Scikit-Learn, and Linear Regression** in projects like **AI-Powered Sales Forecaster**.\n` +
+          `• **Full-Stack & AI Web Track:** Uses **React, TypeScript, Node.js, Tailwind CSS, Firebase, React Leaflet, OpenStreetMap, MongoDB, and Gemini AI** in live apps like **AI Study Assistant (StudyMate AI)**, **AI Web Clone Builder**, and **CivicPulse**.\n\n` +
           `• **Compare Live Projects:** ${PORTFOLIO_LINKS.projects}`,
       });
     }

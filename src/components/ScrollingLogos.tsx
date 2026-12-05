@@ -27,7 +27,7 @@ const ScrollingLogos: React.FC<ScrollingLogosProps> = ({ logos }) => {
               width={48}
               height={48}
               className={`w-10 h-10 md:w-12 md:h-12 object-contain ${
-                logo.invertDark ? 'invert [.light_&]:invert-0' : ''
+                logo.invertDark ? 'dark:invert' : ''
               }`}
             />
             <span className="text-xs font-mono text-muted-foreground">{logo.name}</span>
@@ -48,7 +48,7 @@ const ScrollingLogos: React.FC<ScrollingLogosProps> = ({ logos }) => {
               width={48}
               height={48}
               className={`w-10 h-10 md:w-12 md:h-12 object-contain ${
-                logo.invertDark ? 'invert [.light_&]:invert-0' : ''
+                logo.invertDark ? 'dark:invert' : ''
               }`}
             />
             <span className="text-xs font-mono text-muted-foreground">{logo.name}</span>

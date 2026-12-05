@@ -75,7 +75,7 @@ export function extractMentionedProjects(normalized, tokenSet, tokens, kb = defa
         'website builder',
       ],
     },
-    { index: 2, terms: ['smart city', 'traffic analyzer', 'traffic flow', 'smart city traffic analyzer'] },
+    { index: 2, terms: ['civicpulse', 'civicpluse', 'civic pulse', 'civic issue platform'] },
     { index: 3, terms: ['sales forecaster', 'quarterly sales', 'sales trends', 'ai powered sales forecaster'] },
     { index: 4, terms: ['mern stack dashboard', 'mern dashboard', 'administrative dashboard'] },
     { index: 5, terms: ['portfolio engine', 'this portfolio', 'cyberpunk portfolio'] },
@@ -364,7 +364,7 @@ function detectAmbiguousQuery(normalized, tokenSet, tokens, context, kb = defaul
     !normalized.includes('study') &&
     !normalized.includes('clone') &&
     !normalized.includes('sales') &&
-    !normalized.includes('traffic')
+    !normalized.includes('civic')
   ) {
     const aiProjects = (kb.projects || []).filter(
       (p) => p.category === 'AI/ML' || p.category === 'Deep Learning' || (p.tech || []).some((t) => t.includes('AI'))
@@ -379,7 +379,7 @@ function detectAmbiguousQuery(normalized, tokenSet, tokens, context, kb = defaul
       suggestions: [
         'Tell me about AI Study Assistant',
         'Tell me about AI Web Clone Builder',
-        'Tell me about Smart City Traffic Analyzer',
+        'Tell me about CivicPulse',
         'Tell me about AI-Powered Sales Forecaster',
       ],
     };

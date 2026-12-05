@@ -212,8 +212,8 @@ export function getRecommendations(matchResult, context = null, knowledge = defa
         base.unshift('Tell me about AI Study Assistant');
       } else if (topRelated.title.includes('Clone Builder')) {
         base.unshift('Tell me about AI Web Clone Builder');
-      } else if (topRelated.title.includes('Smart City')) {
-        base.unshift('Tell me about Smart City Traffic Analyzer');
+      } else if (topRelated.title.includes('CivicPulse')) {
+        base.unshift('Tell me about CivicPulse');
       }
     }
 

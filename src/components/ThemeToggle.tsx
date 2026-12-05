@@ -1,71 +1,55 @@
 import { useEffect, useState, useRef } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
-const THEME_KEY = 'theme';
+const THEME_KEY = 'portfolio-theme';
 
 const ThemeToggle = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      if (typeof window === 'undefined') return 'dark';
+      if (typeof window === 'undefined') return 'light';
       const stored = localStorage.getItem(THEME_KEY) as 'light' | 'dark' | null;
-      if (stored) return stored;
-      // Fallback to system preference
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    } catch (e) {
-      return 'dark';
+      return stored === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
     }
   });
 
   const btnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (theme === 'light') {
-      document.documentElement.classList.add('light');
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('light');
+      document.documentElement.classList.remove('dark');
     }
     try {
       localStorage.setItem(THEME_KEY, theme);
-    } catch (e) {
+    } catch {
       // ignore
     }
 
-    // update aria-pressed on the button for screen readers
     try {
-      btnRef.current?.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    } catch (e) {/* ignore */}
+      btnRef.current?.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    } catch {
+      // ignore
+    }
   }, [theme]);
 
-  useEffect(() => {
-    // Listen to system changes only if user hasn't explicitly set a theme
-    const stored = localStorage.getItem(THEME_KEY);
-    if (!stored && window.matchMedia) {
-      const mql = window.matchMedia('(prefers-color-scheme: light)');
-      const handler = (e: MediaQueryListEvent) => {
-        setTheme(e.matches ? 'light' : 'dark');
-      };
-      // Use standard addEventListener when available
-      mql.addEventListener?.('change', handler);
-      return () => {
-        mql.removeEventListener?.('change', handler);
-      };
-    }
-  }, []);
-
-  const toggle = () => setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  const toggle = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   return (
     <button
       ref={btnRef}
+      type="button"
       onClick={toggle}
       aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-      title={theme === 'light' ? 'Switch to dark' : 'Switch to light'}
-      className="inline-flex items-center justify-center p-2 rounded-lg text-primary hover:bg-primary/10 transition-colors"
+      title={theme === 'light' ? 'Switch to warm dark theme' : 'Switch to Ivory theme'}
+      className="inline-flex items-center justify-center p-2 rounded-full border border-border bg-surface/80 text-foreground hover:border-primary hover:text-primary transition-colors duration-200"
     >
       {theme === 'light' ? (
-        <Moon className="w-5 h-5" />
+        <Moon className="w-4 h-4" />
       ) : (
-        <Sun className="w-5 h-5" />
+        <Sun className="w-4 h-4" />
       )}
     </button>
   );

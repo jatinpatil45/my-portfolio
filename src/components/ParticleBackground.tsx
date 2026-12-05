@@ -10,8 +10,8 @@ interface Particle {
   colorIndex: number;
 }
 
-const COLORS = ['#00d4ff', '#a855f7', '#ec4899'];
-const MAX_CONNECT_DIST = 115;
+const COLORS = ['#B85C38', '#98472D', '#C4B5A0'];
+const MAX_CONNECT_DIST = 110;
 const MAX_CONNECT_DIST_SQ = MAX_CONNECT_DIST * MAX_CONNECT_DIST;
 
 /**
@@ -78,10 +78,10 @@ const ParticleBackground = () => {
         particles[i] = {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          size: Math.random() * 1.8 + 0.8,
-          speedX: (Math.random() - 0.5) * 0.45,
-          speedY: (Math.random() - 0.5) * 0.45,
-          opacity: Math.random() * 0.45 + 0.25,
+          size: Math.random() * 1.4 + 0.7,
+          speedX: (Math.random() - 0.5) * 0.3,
+          speedY: (Math.random() - 0.5) * 0.3,
+          opacity: Math.random() * 0.2 + 0.1,
           colorIndex: Math.floor(Math.random() * COLORS.length),
         };
       }
@@ -136,7 +136,7 @@ const ParticleBackground = () => {
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(other.x, other.y);
             ctx.strokeStyle = COLORS[p.colorIndex];
-            ctx.globalAlpha = (1 - dist / MAX_CONNECT_DIST) * 0.14;
+            ctx.globalAlpha = (1 - dist / MAX_CONNECT_DIST) * 0.08;
             ctx.stroke();
           }
         }

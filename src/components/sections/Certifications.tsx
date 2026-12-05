@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import ScrollReveal from '../ScrollReveal';
 import SectionHeading from '../SectionHeading';
@@ -149,8 +150,8 @@ const Certifications = () => {
                       }}
                     />
                     {/* Fallback Icon */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary/20">
-                      <Award className="w-12 h-12 text-primary/50" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-accent-soft/45 to-background-secondary/70">
+                      <Award className="w-12 h-12 text-primary/45" />
                     </div>
                   </div>
 
@@ -193,7 +194,7 @@ const Certifications = () => {
               href="#contact"
               whileHover={{ scale: 1.05, y: -2 }}
               whileTap={{ scale: 0.95 }}
-              className="inline-block px-6 py-2 glass-card rounded-lg text-primary font-mono text-sm glow-cyan hover:glow-purple transition-all duration-300"
+              className="inline-block px-6 py-2.5 glass-card rounded-full text-primary font-mono text-sm hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300"
             >
               Get In Touch →
             </motion.a>
@@ -201,135 +202,140 @@ const Certifications = () => {
         </ScrollReveal>
 
         {/* Modal/Lightbox */}
-        <AnimatePresence>
-          {selectedCert && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedCert(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-            >
-              <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-4xl max-h-[90vh] bg-card rounded-2xl overflow-hidden glass-card"
-              >
-                {/* Close Button */}
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {selectedCert && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   onClick={() => setSelectedCert(null)}
-                  className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-background/80 hover:bg-background transition-colors"
+                  className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-sm"
                 >
-                  <X className="w-6 h-6 text-foreground" />
-                </motion.button>
-
-                {/* Content */}
-                <div className="h-full flex flex-col md:flex-row">
-                  {/* Image Section */}
-                  <div className="w-full md:w-2/3 flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 p-6">
-                    <img
-                      src={selectedCert.image}
-                      alt={selectedCert.alt}
-                      className="w-full h-auto max-h-[70vh] object-contain rounded-xl"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    {/* Fallback for missing image */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Award className="w-24 h-24 text-primary/30" />
-                    </div>
-                  </div>
-
-                  {/* Details Section */}
-                  <div className="w-full md:w-1/3 p-6 md:p-8 flex flex-col justify-between">
-                    <div>
-                      <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="text-2xl md:text-3xl font-bold text-foreground mb-4"
-                      >
-                        {selectedCert.title}
-                      </motion.h2>
-
-                      <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="space-y-4"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="inline-block w-3 h-3 rounded-full bg-primary" />
-                          <p className="text-lg text-muted-foreground font-mono">
-                            Issued by: <span className="text-foreground font-semibold">{selectedCert.organization}</span>
-                          </p>
-                        </div>
-                        {selectedCert.date && (
-                          <div className="flex items-center gap-3">
-                            <span className="inline-block w-3 h-3 rounded-full bg-primary" />
-                            <p className="text-lg text-muted-foreground font-mono">
-                              Date: <span className="text-foreground font-semibold">{selectedCert.date}</span>
-                            </p>
-                          </div>
-                        )}
-                        {selectedCert.duration && (
-                          <div className="flex items-center gap-3">
-                            <span className="inline-block w-3 h-3 rounded-full bg-primary" />
-                            <p className="text-sm text-muted-foreground font-mono">
-                              Duration: <span className="text-foreground font-semibold">{selectedCert.duration}</span>
-                            </p>
-                          </div>
-                        )}
-                        {selectedCert.certificateId && (
-                          <div className="flex items-center gap-3">
-                            <span className="inline-block w-3 h-3 rounded-full bg-primary" />
-                            <p className="text-sm text-muted-foreground font-mono">
-                              ID: <span className="text-foreground font-semibold">{selectedCert.certificateId}</span>
-                            </p>
-                          </div>
-                        )}
-                        {selectedCert.verificationUrl && (
-                          <div className="flex items-center gap-3">
-                            <span className="inline-block w-3 h-3 rounded-full bg-primary" />
-                            <p className="text-sm text-muted-foreground font-mono">
-                              Verify: <a href={selectedCert.verificationUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold break-all">{selectedCert.verificationUrl}</a>
-                            </p>
-                          </div>
-                        )}
-                        <div className="pt-4 border-t border-border/50">
-                          <p className="text-sm text-muted-foreground mb-3">
-                            Click the image to view or download the full certificate.
-                          </p>
-                        </div>
-                      </motion.div>
-                    </div>
-
-                    {/* Action Button */}
-                    <motion.a
-                      href={selectedCert.image}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 }}
-                      whileHover={{ scale: 1.05 }}
+                  <motion.div
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.8, opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative w-full max-w-4xl max-h-[90vh] bg-surface rounded-2xl overflow-hidden border border-border shadow-2xl"
+                  >
+                    {/* Close Button */}
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
-                      className="mt-6 px-6 py-3 bg-primary/20 hover:bg-primary/30 text-primary rounded-lg font-mono text-sm transition-all duration-300 text-center glow-cyan"
+                      onClick={() => setSelectedCert(null)}
+                      aria-label="Close certificate preview"
+                      className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-background/85 hover:bg-background border border-border transition-colors"
                     >
-                      View Full Certificate
-                    </motion.a>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
+                      <X className="w-5 h-5 text-foreground" />
+                    </motion.button>
+
+                    {/* Content */}
+                    <div className="h-full flex flex-col md:flex-row">
+                      {/* Image Section */}
+                      <div className="w-full md:w-2/3 relative flex items-center justify-center bg-background-secondary/60 p-6">
+                        <img
+                          src={selectedCert.image}
+                          alt={selectedCert.alt}
+                          className="relative z-10 w-full h-auto max-h-[70vh] object-contain rounded-xl"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                        {/* Fallback for missing image */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <Award className="w-24 h-24 text-primary/25" />
+                        </div>
+                      </div>
+
+                      {/* Details Section */}
+                      <div className="w-full md:w-1/3 p-6 md:p-8 flex flex-col justify-between">
+                        <div>
+                          <motion.h2
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="text-2xl md:text-3xl font-bold text-foreground mb-4 pr-10"
+                          >
+                            {selectedCert.title}
+                          </motion.h2>
+
+                          <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="space-y-4"
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className="inline-block w-3 h-3 rounded-full bg-primary" />
+                              <p className="text-lg text-muted-foreground font-mono">
+                                Issued by: <span className="text-foreground font-semibold">{selectedCert.organization}</span>
+                              </p>
+                            </div>
+                            {selectedCert.date && (
+                              <div className="flex items-center gap-3">
+                                <span className="inline-block w-3 h-3 rounded-full bg-primary" />
+                                <p className="text-lg text-muted-foreground font-mono">
+                                  Date: <span className="text-foreground font-semibold">{selectedCert.date}</span>
+                                </p>
+                              </div>
+                            )}
+                            {selectedCert.duration && (
+                              <div className="flex items-center gap-3">
+                                <span className="inline-block w-3 h-3 rounded-full bg-primary" />
+                                <p className="text-sm text-muted-foreground font-mono">
+                                  Duration: <span className="text-foreground font-semibold">{selectedCert.duration}</span>
+                                </p>
+                              </div>
+                            )}
+                            {selectedCert.certificateId && (
+                              <div className="flex items-center gap-3">
+                                <span className="inline-block w-3 h-3 rounded-full bg-primary" />
+                                <p className="text-sm text-muted-foreground font-mono">
+                                  ID: <span className="text-foreground font-semibold">{selectedCert.certificateId}</span>
+                                </p>
+                              </div>
+                            )}
+                            {selectedCert.verificationUrl && (
+                              <div className="flex items-center gap-3">
+                                <span className="inline-block w-3 h-3 rounded-full bg-primary" />
+                                <p className="text-sm text-muted-foreground font-mono">
+                                  Verify: <a href={selectedCert.verificationUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold break-all">{selectedCert.verificationUrl}</a>
+                                </p>
+                              </div>
+                            )}
+                            <div className="pt-4 border-t border-border/50">
+                              <p className="text-sm text-muted-foreground mb-3">
+                                Click the image to view or download the full certificate.
+                              </p>
+                            </div>
+                          </motion.div>
+                        </div>
+
+                        {/* Action Button */}
+                        <motion.a
+                          href={selectedCert.image}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.3 }}
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          className="mt-6 px-6 py-3 bg-primary hover:bg-primary-hover text-primary-foreground rounded-full font-mono text-sm transition-all duration-300 text-center"
+                        >
+                          View Full Certificate
+                        </motion.a>
+                      </div>
+                    </div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
       </div>
     </section>
   );

@@ -14,7 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        serif: ['Instrument Serif', 'Georgia', 'serif'],
+        sans: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       colors: {
@@ -22,9 +23,12 @@ export default {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
+        "background-secondary": "hsl(var(--background-secondary))",
+        surface: "hsl(var(--surface))",
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -41,6 +45,7 @@ export default {
         },
         accent: {
           DEFAULT: "hsl(var(--accent))",
+          soft: "hsl(var(--accent-soft))",
           foreground: "hsl(var(--accent-foreground))",
         },
         popover: {
@@ -51,10 +56,10 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        neon: {
-          cyan: "hsl(var(--neon-cyan))",
-          purple: "hsl(var(--neon-purple))",
-          pink: "hsl(var(--neon-pink))",
+        terracotta: {
+          DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover))",
+          soft: "hsl(var(--accent-soft))",
         },
       },
       borderRadius: {
@@ -92,8 +97,8 @@ export default {
           "100%": { opacity: "1", transform: "translateX(0)" },
         },
         "glow-pulse": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(187 100% 42% / 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsl(187 100% 42% / 0.6), 0 0 60px hsl(270 80% 60% / 0.3)" },
+          "0%, 100%": { boxShadow: "0 8px 24px hsl(17 53.3% 47.1% / 0.14)" },
+          "50%": { boxShadow: "0 12px 32px hsl(17 53.3% 47.1% / 0.24)" },
         },
         "float": {
           "0%, 100%": { transform: "translateY(0)" },
@@ -106,6 +111,10 @@ export default {
         "infinite-scroll": {
           from: { transform: "translate3d(0, 0, 0)" },
           to: { transform: "translate3d(-50%, 0, 0)" },
+        },
+        "infinite-scroll-ltr": {
+          from: { transform: "translate3d(-50%, 0, 0)" },
+          to: { transform: "translate3d(0, 0, 0)" },
         },
       },
       animation: {
@@ -120,6 +129,7 @@ export default {
         "float": "float 3s ease-in-out infinite",
         "shimmer": "shimmer 2s linear infinite",
         "infinite-scroll": "infinite-scroll 25s linear infinite",
+        "infinite-scroll-ltr": "infinite-scroll-ltr 34s linear infinite",
       },
     },
   },

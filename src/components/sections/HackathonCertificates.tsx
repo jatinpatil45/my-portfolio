@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Calendar, ExternalLink, Eye, X, Building2, Hash } from 'lucide-react';
 import ScrollReveal from '../ScrollReveal';
@@ -14,16 +15,16 @@ interface HackathonCertificatesProps {
 function getAchievementBadgeStyle(type: string) {
   const normalized = type.trim().toLowerCase();
   if (normalized.includes('winner') || normalized.includes('1st') || normalized.includes('first')) {
-    return 'bg-amber-500/15 text-amber-400 border-amber-400/40';
+    return 'bg-primary text-primary-foreground border-primary';
   }
   if (
     normalized.includes('finalist') ||
     normalized.includes('runner') ||
     normalized.includes('top')
   ) {
-    return 'bg-secondary/15 text-secondary border-secondary/40';
+    return 'bg-accent-soft/95 text-foreground border-primary/35';
   }
-  return 'bg-primary/15 text-primary border-primary/40';
+  return 'bg-surface/95 text-primary border-primary/35';
 }
 
 const HackathonCertificates = ({
@@ -95,7 +96,7 @@ const HackathonCertificates = ({
                     {/* Certificate Image Preview */}
                     <div className="relative w-full aspect-[16/11] mb-5 rounded-xl overflow-hidden bg-card/60 border border-border/50">
                       {/* Fallback Icon Underneath */}
-                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/15 to-secondary/15">
+                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-accent-soft/45 to-background-secondary/70">
                         <Trophy className="w-12 h-12 text-primary/40" />
                       </div>
 
@@ -154,7 +155,7 @@ const HackathonCertificates = ({
                             e.stopPropagation();
                             setSelectedCert(cert);
                           }}
-                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 font-mono text-xs md:text-sm font-medium transition-colors duration-200"
+                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground border border-primary/30 font-mono text-xs md:text-sm font-medium transition-colors duration-200"
                         >
                           <Eye className="w-4 h-4" />
                           View Certificate
@@ -172,136 +173,140 @@ const HackathonCertificates = ({
         )}
 
         {/* Full Certificate Lightbox Modal */}
-        <AnimatePresence>
-          {selectedCert && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedCert(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-              role="dialog"
-              aria-modal="true"
-              aria-label={selectedCert.hackathonName}
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-card rounded-2xl glass-card neon-border"
-              >
-                {/* Close Button */}
-                <button
-                  type="button"
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {selectedCert && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   onClick={() => setSelectedCert(null)}
-                  aria-label="Close certificate preview"
-                  className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-background/80 hover:bg-background text-foreground transition-colors"
+                  className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-sm"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={selectedCert.hackathonName}
                 >
-                  <X className="w-6 h-6" />
-                </button>
-
-                <div className="flex flex-col lg:flex-row">
-                  {/* Full Certificate Image Section */}
-                  <div className="w-full lg:w-2/3 relative flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 p-5 md:p-8 min-h-[260px]">
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <Trophy className="w-20 h-20 text-primary/20" />
-                    </div>
-                    <a
-                      href={selectedCert.credentialUrl || selectedCert.image}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Open full resolution certificate in new tab"
-                      className="relative z-[1] block w-full"
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-surface rounded-2xl border border-border shadow-2xl"
+                  >
+                    {/* Close Button */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCert(null)}
+                      aria-label="Close certificate preview"
+                      className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-background/85 hover:bg-background border border-border text-foreground transition-colors"
                     >
-                      <img
-                        src={selectedCert.image}
-                        alt={selectedCert.alt}
-                        className="w-full h-auto max-h-[70vh] object-contain rounded-xl shadow-lg"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </a>
-                  </div>
+                      <X className="w-5 h-5" />
+                    </button>
 
-                  {/* Certificate Metadata & Actions */}
-                  <div className="w-full lg:w-1/3 p-6 md:p-8 flex flex-col justify-between gap-6">
-                    <div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold border mb-4 ${getAchievementBadgeStyle(
-                          selectedCert.achievementType
-                        )}`}
-                      >
-                        <Trophy className="w-3.5 h-3.5" />
-                        {selectedCert.achievementType}
-                      </span>
-
-                      <h3 className="text-2xl font-bold text-foreground mb-5 leading-snug">
-                        {selectedCert.hackathonName}
-                      </h3>
-
-                      <div className="space-y-4 text-sm font-mono">
-                        <div className="flex items-start gap-3">
-                          <Building2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                          <p className="text-muted-foreground">
-                            Organizer:{' '}
-                            <span className="text-foreground font-semibold">
-                              {selectedCert.organizer}
-                            </span>
-                          </p>
+                    <div className="flex flex-col lg:flex-row">
+                      {/* Full Certificate Image Section */}
+                      <div className="w-full lg:w-2/3 relative flex items-center justify-center bg-background-secondary/60 p-5 md:p-8 min-h-[260px]">
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <Trophy className="w-20 h-20 text-primary/20" />
                         </div>
+                        <a
+                          href={selectedCert.credentialUrl || selectedCert.image}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open full resolution certificate in new tab"
+                          className="relative z-[1] block w-full"
+                        >
+                          <img
+                            src={selectedCert.image}
+                            alt={selectedCert.alt}
+                            className="w-full h-auto max-h-[70vh] object-contain rounded-xl shadow-lg"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </a>
+                      </div>
 
-                        <div className="flex items-center gap-3">
-                          <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
-                          <p className="text-muted-foreground">
-                            Date:{' '}
-                            <span className="text-foreground font-semibold">
-                              {selectedCert.date}
-                            </span>
-                          </p>
-                        </div>
+                      {/* Certificate Metadata & Actions */}
+                      <div className="w-full lg:w-1/3 p-6 md:p-8 flex flex-col justify-between gap-6">
+                        <div>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold border mb-4 ${getAchievementBadgeStyle(
+                              selectedCert.achievementType
+                            )}`}
+                          >
+                            <Trophy className="w-3.5 h-3.5" />
+                            {selectedCert.achievementType}
+                          </span>
 
-                        {selectedCert.certificateId && (
-                          <div className="flex items-center gap-3">
-                            <Hash className="w-4 h-4 text-primary flex-shrink-0" />
-                            <p className="text-muted-foreground break-all">
-                              Certificate ID:{' '}
-                              <span className="text-foreground font-semibold">
-                                {selectedCert.certificateId}
-                              </span>
+                          <h3 className="text-2xl font-bold text-foreground mb-5 leading-snug pr-10">
+                            {selectedCert.hackathonName}
+                          </h3>
+
+                          <div className="space-y-4 text-sm font-mono">
+                            <div className="flex items-start gap-3">
+                              <Building2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                              <p className="text-muted-foreground">
+                                Organizer:{' '}
+                                <span className="text-foreground font-semibold">
+                                  {selectedCert.organizer}
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                              <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
+                              <p className="text-muted-foreground">
+                                Date:{' '}
+                                <span className="text-foreground font-semibold">
+                                  {selectedCert.date}
+                                </span>
+                              </p>
+                            </div>
+
+                            {selectedCert.certificateId && (
+                              <div className="flex items-center gap-3">
+                                <Hash className="w-4 h-4 text-primary flex-shrink-0" />
+                                <p className="text-muted-foreground break-all">
+                                  Certificate ID:{' '}
+                                  <span className="text-foreground font-semibold">
+                                    {selectedCert.certificateId}
+                                  </span>
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="mt-6 pt-4 border-t border-border/50">
+                            <p className="text-xs text-muted-foreground">
+                              Click the certificate image or the button below to view the full-size credential in a new tab.
                             </p>
                           </div>
-                        )}
-                      </div>
+                        </div>
 
-                      <div className="mt-6 pt-4 border-t border-border/50">
-                        <p className="text-xs text-muted-foreground">
-                          Click the certificate image or the button below to view the full-size credential in a new tab.
-                        </p>
+                        <div className="flex flex-col gap-3">
+                          <a
+                            href={selectedCert.credentialUrl || selectedCert.image}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary hover:bg-primary-hover text-primary-foreground rounded-full font-mono text-sm font-medium transition-colors duration-200"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                            {selectedCert.credentialUrl
+                              ? 'Verify Credential'
+                              : 'Open Full Certificate'}
+                          </a>
+                        </div>
                       </div>
                     </div>
-
-                    <div className="flex flex-col gap-3">
-                      <a
-                        href={selectedCert.credentialUrl || selectedCert.image}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-primary/20 hover:bg-primary/30 text-primary rounded-xl font-mono text-sm font-medium transition-colors duration-200 glow-cyan"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        {selectedCert.credentialUrl
-                          ? 'Verify Credential'
-                          : 'Open Full Certificate'}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </motion.div>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
       </div>
     </section>
   );

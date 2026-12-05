@@ -111,7 +111,7 @@ const Skills = () => {
                   transition={{ delay: 0.8 + index * 0.1 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -3 }}
-                  className="px-5 py-2.5 glass-card rounded-full text-sm text-foreground hover:glow-cyan transition-all duration-300"
+                  className="px-5 py-2.5 glass-card rounded-full text-sm text-foreground hover:border-primary/50 hover:text-primary hover:glow-cyan transition-all duration-300"
                 >
                   ✨ {item}
                 </motion.span>

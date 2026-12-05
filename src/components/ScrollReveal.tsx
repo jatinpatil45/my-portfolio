@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -10,10 +10,10 @@ interface ScrollRevealProps {
 }
 
 const OFFSETS = {
-  up: { x: 0, y: 28 },
-  down: { x: 0, y: -28 },
-  left: { x: 28, y: 0 },
-  right: { x: -28, y: 0 },
+  up: { x: 0, y: 24 },
+  down: { x: 0, y: -24 },
+  left: { x: 24, y: 0 },
+  right: { x: -24, y: 0 },
 };
 
 const ScrollReveal = ({
@@ -21,9 +21,14 @@ const ScrollReveal = ({
   className = '',
   delay = 0,
   direction = 'up',
-  duration = 0.5,
+  duration = 0.55,
 }: ScrollRevealProps) => {
+  const prefersReducedMotion = useReducedMotion();
   const offset = OFFSETS[direction];
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
